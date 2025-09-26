@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- The event title is now dynamically set in the page title -->
+    <title>Details for {{ event.title }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        /* Your existing CSS is perfect and does not need to be changed. */
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+        :root {
+            --primary-color: #3f51b5; --primary-dark: #303f9f; --secondary-color: #ff9800;
+            --background-light: #f4f7f6; --card-background: #ffffff; --text-color-primary: #333;
+            --text-color-secondary: #666; --border-color: #e0e0e0; --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --blue: #2575fc; --green: #2ecc71; --orange: #ff9800; --purple: #6a11cb;
+        }
+        body { font-family: 'Montserrat', sans-serif; margin: 0; padding: 0; background-color: var(--background-light); display: flex; min-height: 100vh; color: var(--text-color-primary); }
+        .navbar { position: fixed; top: 0; left: 0; width: 100%; height: 60px; background-color: var(--card-background); box-shadow: var(--shadow); z-index: 1000; display: flex; align-items: center; }
+        .navbar-container { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 0 20px; }
+        .logo { font-size: 24px; font-weight: 700; color: var(--primary-color); display: flex; align-items: center; }
+        .logo i { margin-right: 10px; font-size: 28px; }
+        .navbar-user { display: flex; align-items: center; }
+        .navbar-user span { margin-right: 15px; font-weight: 500; color: var(--text-color-secondary); }
+        .btn { background-color: var(--primary-color); color: white; border: none; padding: 8px 16px; border-radius: 5px; cursor: pointer; font-size: 14px; font-weight: 600; transition: background-color 0.3s; }
+        .btn:hover { background-color: var(--primary-dark); }
+        .sidebar { width: 250px; background-color: var(--card-background); box-shadow: var(--shadow); padding-top: 80px; position: fixed; left: 0; top: 0; bottom: 0; z-index: 999; }
+        .sidebar-menu { list-style: none; padding: 0; margin: 0; }
+        .sidebar-menu li a { display: block; padding: 15px 20px; color: var(--text-color-primary); text-decoration: none; display: flex; align-items: center; font-weight: 500; transition: background-color 0.2s, color 0.2s; }
+        .sidebar-menu li a i { margin-right: 15px; font-size: 18px; }
+        .sidebar-menu li a:hover, .sidebar-menu li a.active { background-color: var(--primary-color); color: white; border-radius: 0 50px 50px 0; }
+        .main-content { flex-grow: 1; margin-left: 250px; padding: 80px 20px 20px; }
+        
+        /* --- STYLES FOR THE DETAILS PAGE --- */
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .page-header h2 { font-size: 28px; margin: 0; font-weight: 700; }
+        .back-link { color: var(--primary-color); text-decoration: none; font-weight: 600; }
+        .back-link i { margin-right: 5px; }
+
+        .details-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+        .main-details, .side-details { background-color: var(--card-background); padding: 20px; border-radius: 10px; box-shadow: var(--shadow); }
+        .main-details h3, .side-details h3 { font-size: 20px; margin-top: 0; margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+        .detail-item { display: flex; align-items: center; margin-bottom: 15px; color: var(--text-color-secondary); }
+        .detail-item i { font-size: 18px; margin-right: 15px; width: 20px; text-align: center; color: var(--primary-color); }
+        .detail-item span { color: var(--text-color-primary); font-weight: 500; }
+        
+        .status { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; text-transform: capitalize; }
+        .status.upcoming { background-color: rgba(37, 117, 252, 0.2); color: var(--blue); }
+        .status.completed { background-color: rgba(46, 204, 113, 0.2); color: var(--green); }
+        .status.cancelled { background-color: rgba(231, 76, 60, 0.2); color: #e74c3c; }
+
+        .participants-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .participants-table th, .participants-table td { padding: 10px; border-bottom: 1px solid var(--border-color); text-align: left;}
+        .participants-table th { font-weight: 600; }
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-color-secondary); }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo"><i class="fas fa-cube"></i> EventSphere</div>
+            <div class="navbar-user">
+                <span><i class="fas fa-user-circle"></i> {{ user }}</span>
+                <a href="{{ url_for('auth.logout') }}" class="btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <aside class="sidebar">
+        <ul class="sidebar-menu">
+            <li><a href="{{ url_for('admin.admin_dashboard') }}"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a></li>
+            <li><a href="{{ url_for('admin.manage_user') }}"><i class="fas fa-users"></i> <span>Manage Users</span></a></li>
+            <li><a href="{{ url_for('admin.event_proposals') }}"><i class="fas fa-calendar-check"></i> <span>Event Proposals</span></a></li>
+            <!-- Set this as active to show the user where they came from -->
+            <li><a href="{{ url_for('admin.monitor_events') }}" class="active"><i class="fas fa-calendar"></i> <span>Monitor Events</span></a></li>
+            <li><a href="{{ url_for('admin.reports') }}"><i class="fas fa-chart-pie"></i> <span>Reports</span></a></li>
+            <li><a href="{{ url_for('admin.settings') }}"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h2>{{ event.title }}</h2>
+            <a href="{{ url_for('admin.monitor_events') }}" class="back-link"><i class="fas fa-arrow-left"></i> Back to All Events</a>
+        </div>
+
+        <div class="details-grid">
+            <!-- Left Column: Main Event Details -->
+            <div class="main-details">
+                <h3><i class="fas fa-info-circle"></i> Event Description</h3>
+                <p>{{ event.description if event.description else 'No description provided.' }}</p>
+
+                <h3 style="margin-top: 30px;"><i class="fas fa-users"></i> Assigned Volunteers</h3>
+                {% if participants %}
+                    <table class="participants-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Assigned Task</th>
+                                <th>Task Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in participants %}
+                            <tr>
+                                <td>{{ p.name }}</td>
+                                <td>{{ p.email }}</td>
+                                <td>{{ p.task_description }}</td>
+                                <td><span class="status {{ p.task_status }}">{{ p.task_status }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <div class="empty-state">
+                        <p>No volunteers have been assigned to this event yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Right Column: Key Info at a Glance -->
+            <div class="side-details">
+                <h3><i class="fas fa-clipboard-list"></i> Key Information</h3>
+                <div class="detail-item">
+                    <i class="fas fa-calendar-day"></i>
+                    <div>
+                        Date & Time<br>
+                        <span>{{ event.full_datetime }}</span>
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <div>
+                        Location<br>
+                        <span>{{ event.location }}</span>
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-user-tie"></i>
+                    <div>
+                        Organizer<br>
+                        <span>{{ event.organizer_name }}</span>
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-users-cog"></i>
+                    <div>
+                        Volunteers Needed<br>
+                        <span>{{ event.volunteers_needed }}</span>
+                    </div>
+                </div>
+                 <div class="detail-item">
+                    <i class="fas fa-flag-checkered"></i>
+                    <div>
+                        Status<br>
+                        <span><span class="status {{ event.status }}">{{ event.status }}</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

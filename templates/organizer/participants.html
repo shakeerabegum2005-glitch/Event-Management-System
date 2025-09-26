@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Participants</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+        :root {
+            --primary-color: #3f51b5;
+            --primary-dark: #303f9f;
+            --secondary-color: #ff9800;
+            --background-light: #f4f7f6;
+            --card-background: #ffffff;
+            --text-color-primary: #333;
+            --text-color-secondary: #666;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --blue: #2575fc;
+            --green: #2ecc71;
+            --orange: #ff9800;
+            --purple: #6a11cb;
+            --red: #ff416c;
+        }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-light);
+            display: flex;
+            min-height: 100vh;
+            color: var(--text-color-primary);
+        }
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background-color: var(--card-background);
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+        }
+        .navbar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 0 20px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+        }
+        .logo i {
+            margin-right: 10px;
+            font-size: 28px;
+        }
+        .navbar-user {
+            display: flex;
+            align-items: center;
+        }
+        .navbar-user span {
+            margin-right: 15px;
+            font-weight: 500;
+            color: var(--text-color-secondary);
+        }
+        .navbar-user i {
+            margin-right: 5px;
+            font-size: 18px;
+        }
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        .btn:hover {
+            background-color: var(--primary-dark);
+        }
+        .btn-secondary {
+            background-color: var(--text-color-secondary);
+            color: white;
+        }
+        .btn-secondary:hover {
+            background-color: #555;
+        }
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background-color: var(--card-background);
+            box-shadow: var(--shadow);
+            padding-top: 80px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            z-index: 999;
+            transition: transform 0.3s ease-in-out;
+        }
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .sidebar-menu li a {
+            display: block;
+            padding: 15px 20px;
+            color: var(--text-color-primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .sidebar-menu li a i {
+            margin-right: 15px;
+            font-size: 18px;
+        }
+        .sidebar-menu li a:hover,
+        .sidebar-menu li a.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 0 50px 50px 0;
+        }
+        /* Main Content */
+        .main-content {
+            flex-grow: 1;
+            margin-left: 250px;
+            padding: 80px 20px 20px;
+            transition: margin-left 0.3s ease-in-out;
+        }
+        /* Participants Section */
+        .participants-container {
+            background-color: var(--card-background);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+        .participants-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .participants-header h2 {
+            font-size: 24px;
+            margin: 0;
+            font-weight: 700;
+        }
+        .search-bar {
+            position: relative;
+        }
+        .search-bar input {
+            padding: 8px 12px 8px 35px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 14px;
+            width: 250px;
+        }
+        .search-bar i {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-color-secondary);
+        }
+        .table-container, .users-table-container {
+            width: 100%;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        thead {
+            background-color: #f8f9fa;
+        }
+        th {
+            font-weight: 600;
+            color: var(--text-color-primary);
+        }
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .status.registered {
+            background-color: rgba(37, 117, 252, 0.2);
+            color: var(--blue);
+        }
+        .status.attended {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: var(--green);
+        }
+        .status.cancelled {
+            background-color: rgba(255, 65, 108, 0.2);
+            color: var(--red);
+        }
+        .action-buttons button {
+            background: none;
+            border: none;
+            color: var(--text-color-secondary);
+            font-size: 16px;
+            cursor: pointer;
+            margin-right: 5px;
+            transition: color 0.2s;
+        }
+        .action-buttons button:hover {
+            color: var(--primary-color);
+        }
+        .participant-info {
+            display: flex;
+            align-items: center;
+        }
+        .participant-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 15px;
+        }
+        .participant-details {
+            display: flex;
+            flex-direction: column;
+        }
+        .participant-name {
+            font-weight: 600;
+        }
+        .participant-email {
+            font-size: 12px;
+            color: var(--text-color-secondary);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo">
+                <i class="fas fa-calendar-alt"></i>
+                EventOrganizer
+            </div>
+            <div class="navbar-user">
+                <span><i class="fas fa-user-circle"></i> Organizer</span>
+                <button class="btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+    </nav>
+    
+   <aside class="sidebar">
+    <ul class="sidebar-menu">
+        <li><a href="{{ url_for('organizer.dashboard') }}" class="nav-link active"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a></li>
+        <li><a href="{{ url_for('organizer.myevents') }}" class="nav-link"><i class="fas fa-calendar-check"></i> <span>My Events</span></a></li>
+        <li><a href="{{ url_for('organizer.create_event') }}" class="nav-link"><i class="fas fa-plus-circle"></i> <span>Create Event</span></a></li>
+        <li><a href="{{ url_for('organizer.volunteers') }}" class="nav-link"><i class="fas fa-users"></i> <span>Volunteers</span></a></li>
+        <li><a href="{{ url_for('organizer.participants') }}" class="nav-link"><i class="fas fa-user-friends"></i> <span>Participants</span></a></li>
+        <li><a href="{{ url_for('organizer.requests') }}" class="nav-link"><i class="fas fa-chart-bar"></i> <span>Requests</span></a></li>
+        
+    </ul>
+</aside>
+    
+    <main class="main-content">
+        <section id="participants" class="participants-container">
+            <div class="participants-header">
+                <h2>Participants</h2>
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search participants..." id="participantsSearch">
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Participant</th>
+                            <th>Event</th>
+                            <th>Registration Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="participantsTable">
+                        <!-- Will be populated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    
+    <script>
+    // This variable will hold the data fetched from the server.
+    let participants = [];
+
+    // Populate participants table
+    function populateParticipantsTable() {
+        const participantsTable = document.getElementById('participantsTable');
+        participantsTable.innerHTML = '';
+
+        if (participants.length === 0) {
+            participantsTable.innerHTML = '<tr><td colspan="5" style="text-align: center;">No participants found</td></tr>';
+            return;
+        }
+
+        participants.forEach(participant => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>
+                    <div class="participant-info">
+                        <img src="${participant.avatar || 'https://picsum.photos/seed/user' + participant.id + '/40/40.jpg'}" alt="Participant" class="participant-avatar">
+                        <div class="participant-details">
+                            <span class="participant-name">${participant.name}</span>
+                            <span class="participant-email">${participant.email}</span>
+                        </div>
+                    </div>
+                </td>
+                <td>${participant.event}</td>
+                <td>${participant.registrationDate}</td>
+                <td><span class="status ${participant.status}">${participant.status.charAt(0).toUpperCase() + participant.status.slice(1)}</span></td>
+                <td>
+                    <div class="action-buttons">
+                        <button title="View Details"><i class="fas fa-eye"></i></button>
+                        ${participant.status === 'registered' ? '<button title="Send Message"><i class="fas fa-envelope"></i></button>' : ''}
+                        ${participant.status === 'attended' ? '<button title="Send Feedback"><i class="fas fa-comment"></i></button>' : ''}
+                    </div>
+                </td>
+            `;
+            participantsTable.appendChild(row);
+        });
+    }
+
+    // --- NEW FUNCTION ---
+    // Fetches participant data from the backend API
+    async function fetchParticipants() {
+        try {
+            // The URL should match your Flask blueprint route
+            // Before
+const response = await fetch("{{ url_for('organizer.participants_data') }}");
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            // Update the global participants array with data from the server
+            participants = await response.json();
+            // Now, populate the table with the fetched data
+            populateParticipantsTable();
+        } catch (error) {
+            console.error("Could not fetch participants:", error);
+            const participantsTable = document.getElementById('participantsTable');
+            participantsTable.innerHTML = '<tr><td colspan="5" style="text-align: center;">Error loading participants.</td></tr>';
+        }
+    }
+
+    // Search functionality
+    document.getElementById('participantsSearch').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const filteredParticipants = participants.filter(p => 
+            p.name.toLowerCase().includes(searchTerm) ||
+            p.email.toLowerCase().includes(searchTerm) ||
+            p.event.toLowerCase().includes(searchTerm)
+        );
+        
+        const participantsTable = document.getElementById('participantsTable');
+        participantsTable.innerHTML = ''; // Clear current table
+        
+        if (filteredParticipants.length === 0) {
+            participantsTable.innerHTML = '<tr><td colspan="5" style="text-align: center;">No matching participants found</td></tr>';
+            return;
+        }
+
+        // Re-populate table with filtered data
+        filteredParticipants.forEach(participant => {
+            const row = document.createElement('tr');
+            // Using the same innerHTML as in the populateParticipantsTable function
+            row.innerHTML = `
+                <td>
+                    <div class="participant-info">
+                        <img src="${participant.avatar || 'https://picsum.photos/seed/user' + participant.id + '/40/40.jpg'}" alt="Participant" class="participant-avatar">
+                        <div class="participant-details">
+                            <span class="participant-name">${participant.name}</span>
+                            <span class="participant-email">${participant.email}</span>
+                        </div>
+                    </div>
+                </td>
+                <td>${participant.event}</td>
+                <td>${participant.registrationDate}</td>
+                <td><span class="status ${participant.status}">${participant.status.charAt(0).toUpperCase() + participant.status.slice(1)}</span></td>
+                <td>
+                    <div class="action-buttons">
+                        <button title="View Details"><i class="fas fa-eye"></i></button>
+                        ${participant.status === 'registered' ? '<button title="Send Message"><i class="fas fa-envelope"></i></button>' : ''}
+                        ${participant.status === 'attended' ? '<button title="Send Feedback"><i class="fas fa-comment"></i></button>' : ''}
+                    </div>
+                </td>
+            `;
+            participantsTable.appendChild(row);
+        });
+    });
+
+    // Initialize the page
+    document.addEventListener('DOMContentLoaded', function() {
+        // Call the function to fetch data from the server
+        fetchParticipants();
+    });
+</script>
+</body>
+</html>

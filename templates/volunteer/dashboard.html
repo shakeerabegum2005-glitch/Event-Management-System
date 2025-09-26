@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volunteer Dashboard</title>
+
+    <!-- Font Awesome & Chart.js -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Root Colors */
+        :root {
+            --primary: #3f51b5; --primary-dark: #303f9f; --secondary: #ff9800;
+            --background: #f4f7f6; --card-bg: #fff; --text-primary: #333; --text-secondary: #666;
+            --border: #e0e0e0; --shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --blue: #2575fc; --green: #2ecc71; --orange: #ff9800; --purple: #6a11cb; --red: #ff416c;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0; padding: 0;
+            background-color: var(--background);
+            display: flex; min-height: 100vh; color: var(--text-primary);
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed; top: 0; left: 0; width: 100%; height: 60px;
+            background-color: var(--card-bg); box-shadow: var(--shadow); z-index: 1000;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 20px;
+        }
+        .logo { font-size: 24px; font-weight: 700; color: var(--primary); display: flex; align-items: center; }
+        .logo i { margin-right: 10px; font-size: 28px; }
+        .navbar-user span { margin-right: 15px; font-weight: 500; color: var(--text-secondary); }
+        .btn { background-color: var(--primary); color: #fff; border: none; padding: 8px 16px; border-radius: 5px; cursor: pointer; font-weight: 600; }
+        .btn:hover { background-color: var(--primary-dark); }
+
+        /* Sidebar */
+        .sidebar { width: 250px; background-color: var(--card-bg); box-shadow: var(--shadow); padding-top: 80px; position: fixed; left: 0; top: 0; bottom: 0; z-index: 999; }
+        .sidebar-menu { list-style: none; padding: 0; margin: 0; }
+        .sidebar-menu li a { display: flex; align-items: center; padding: 15px 20px; color: var(--text-primary); text-decoration: none; font-weight: 500; transition: 0.2s; }
+        .sidebar-menu li a i { margin-right: 15px; }
+        .sidebar-menu li a.active, .sidebar-menu li a:hover { background-color: var(--primary); color: #fff; border-radius: 0 50px 50px 0; }
+
+        /* Main Content */
+        .main-content { flex-grow: 1; margin-left: 250px; padding: 80px 20px 20px; }
+
+        /* Dashboard Header */
+        .dashboard-header h1 { font-size: 32px; margin: 0 0 5px; font-weight: 700; }
+        .dashboard-header p { color: var(--text-secondary); margin: 0; }
+
+        /* Stats */
+        .stats-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background-color: var(--card-bg); border-radius: 10px; padding: 20px; display: flex; align-items: center; box-shadow: var(--shadow); transition: transform 0.3s; }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-icon { width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #fff; margin-right: 15px; }
+        .stat-icon.blue { background-color: var(--blue); }
+        .stat-icon.green { background-color: var(--green); }
+        .stat-icon.orange { background-color: var(--orange); }
+        .stat-icon.purple { background-color: var(--purple); }
+        .stat-info h3 { margin: 0; font-size: 28px; font-weight: 700; }
+        .stat-info p { margin: 0; color: var(--text-secondary); font-weight: 500; }
+
+        /* Charts */
+        .charts-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .chart-card { background-color: var(--card-bg); border-radius: 10px; padding: 20px; box-shadow: var(--shadow); }
+        .chart-card h3 { margin-top: 0; font-size: 18px; font-weight: 600; }
+        .chart-container { height: 250px; width: 100%; position: relative; }
+        .chart-empty-state { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; color: var(--text-secondary); }
+        .chart-empty-state i { font-size: 36px; margin-bottom: 10px; color: #ccc; }
+
+        /* Upcoming Tasks & Event History */
+        .upcoming-tasks, .event-history { background-color: var(--card-bg); border-radius: 10px; padding: 20px; box-shadow: var(--shadow); margin-bottom: 30px; }
+        .upcoming-tasks h3, .event-history h3 { margin-top: 0; font-size: 18px; font-weight: 600; margin-bottom: 15px; }
+        .task-card { display: flex; justify-content: space-between; align-items: center; padding: 15px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 15px; }
+        .task-info h4 { margin: 0 0 5px; font-weight: 600; }
+        .task-info p { margin: 0; color: var(--text-secondary); font-size: 14px; }
+        .task-date { color: var(--primary); font-weight: 600; font-size: 14px; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 12px 15px; border-bottom: 1px solid var(--border); }
+        .status { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-block; }
+        .status.completed { background-color: rgba(46,204,113,0.2); color: var(--green); }
+        .status.assigned { background-color: rgba(37,117,252,0.2); color: var(--blue); }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <div class="logo"><i class="fas fa-hands-helping"></i> VolunteerHub</div>
+    <div class="navbar-user">
+        <span><i class="fas fa-user-circle"></i> {{ session.volunteer_name }}</span>
+        <button class="btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+</nav>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+    <ul class="sidebar-menu">
+        <li><a href="{{ url_for('volunteer.volunteer_dashboard') }}" class="{% if request.endpoint == 'volunteer.volunteer_dashboard' %}active{% endif %}"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+        <li><a href="{{ url_for('volunteer.available_events') }}" class="{% if request.endpoint == 'volunteer.available_events' %}active{% endif %}"><i class="fas fa-calendar-plus"></i> Available Events</a></li>
+        <li><a href="{{ url_for('volunteer.my_tasks') }}" class="{% if request.endpoint == 'volunteer.my_tasks' %}active{% endif %}"><i class="fas fa-tasks"></i> My Tasks</a></li>
+        <li><a href="{{ url_for('volunteer.event_history_page') }}" class="{% if request.endpoint == 'volunteer.event_history_page' %}active{% endif %}"><i class="fas fa-history"></i> Event History</a></li>
+    </ul>
+</aside>
+
+<!-- Main Content -->
+<main class="main-content">
+    <div class="dashboard-header">
+        <h1>Volunteer Dashboard</h1>
+        <p>Welcome back, {{ session.volunteer_name }}! Here's an overview of your volunteer activities.</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-container">
+        <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-tasks"></i></div><div class="stat-info"><h3 id="upcomingTasksCount">0</h3><p>Upcoming Tasks</p></div></div>
+        <div class="stat-card"><div class="stat-icon green"><i class="fas fa-clock"></i></div><div class="stat-info"><h3 id="hoursContributed">0</h3><p>Hours Contributed</p></div></div>
+        <div class="stat-card"><div class="stat-icon orange"><i class="fas fa-calendar-check"></i></div><div class="stat-info"><h3 id="eventsCompleted">0</h3><p>Events Completed</p></div></div>
+        <div class="stat-card"><div class="stat-icon purple"><i class="fas fa-award"></i></div><div class="stat-info"><h3 id="achievementsCount">0</h3><p>Achievements</p></div></div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-container">
+        <div class="chart-card">
+            <h3>Hours Contributed by Month</h3>
+            <div class="chart-container">
+                <canvas id="hoursChart"></canvas>
+                <div class="chart-empty-state" id="hoursChartEmptyState"><i class="fas fa-chart-bar"></i><p>No data available yet</p></div>
+            </div>
+        </div>
+        <div class="chart-card">
+            <h3>Task Completion Rate</h3>
+            <div class="chart-container">
+                <canvas id="completionChart"></canvas>
+                <div class="chart-empty-state" id="completionChartEmptyState"><i class="fas fa-chart-pie"></i><p>No data available yet</p></div>
+            </div>
+        </div>
+        <div class="chart-card">
+            <h3>Event Categories</h3>
+            <div class="chart-container">
+                <canvas id="categoriesChart"></canvas>
+                <div class="chart-empty-state" id="categoriesChartEmptyState"><i class="fas fa-chart-pie"></i><p>No data available yet</p></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Tasks -->
+    <div class="upcoming-tasks">
+        <h3>Upcoming Tasks</h3>
+        <div id="upcomingTasksList"></div>
+    </div>
+
+    <!-- Recent Events -->
+    <div class="event-history">
+        <h3>Recent Event History</h3>
+        <div class="table-container">
+            <table>
+                <thead><tr><th>Event Name</th><th>Date</th><th>Hours</th><th>Status</th></tr></thead>
+                <tbody id="recentEventsTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<script>
+    // --- Chart Renderer ---
+    function renderChart(canvasId, emptyId, data, type, label) {
+        const canvas = document.getElementById(canvasId);
+        const empty = document.getElementById(emptyId);
+        if (!canvas || !empty) return;
+
+        if (!data || !data.data || !data.data.length) {
+            empty.style.display = 'flex';
+            canvas.style.display = 'none';
+            return;
+        }
+        empty.style.display = 'none';
+        canvas.style.display = 'block';
+
+        if (canvas.chart) canvas.chart.destroy();
+
+        const ctx = canvas.getContext('2d');
+        let config = {};
+        if (type === 'bar') {
+            config = { type:'bar', data:{labels:data.labels, datasets:[{label, data:data.data, backgroundColor:'rgba(63,81,181,0.7)'}]}, options:{responsive:true, maintainAspectRatio:false, scales:{y:{beginAtZero:true}}}};
+        } else if (type === 'doughnut') {
+            config = { type:'doughnut', data:{labels:data.labels, datasets:[{label, data:data.data, backgroundColor:['#2575fc','#2ecc71','#ff9800','#6a11cb','#ff416c']}]}, options:{responsive:true, maintainAspectRatio:false}};
+        }
+        canvas.chart = new Chart(ctx, config);
+    }
+
+    // --- Render Tasks ---
+    function renderUpcomingTasks(tasks) {
+        const container = document.getElementById('upcomingTasksList');
+        container.innerHTML = '';
+        if (!tasks || !tasks.length) return container.innerHTML = `<div style="text-align:center;padding:20px;">No upcoming tasks.</div>`;
+        tasks.forEach(t => container.innerHTML += `<div class="task-card"><div class="task-info"><h4>${t.event_name}</h4><p>${t.task_name}</p></div><div class="task-date">${t.event_date}</div></div>`);
+    }
+
+    function renderRecentEvents(events) {
+        const tbody = document.getElementById('recentEventsTableBody');
+        tbody.innerHTML = '';
+        if (!events || !events.length) return tbody.innerHTML=`<tr><td colspan="4" style="text-align:center;padding:20px;">No recent event history.</td></tr>`;
+        events.forEach(e => tbody.innerHTML += `<tr><td>${e.event_name}</td><td>${e.event_date}</td><td>${e.hours_contributed}</td><td><span class="status ${e.status.toLowerCase()}">${e.status}</span></td></tr>`);
+    }
+
+    // --- Load Data ---
+    async function loadAllData() {
+        try {
+            const res = await fetch('/volunteer/api/dashboard/data', {credentials:'same-origin'});
+            const data = await res.json();
+
+            document.getElementById('upcomingTasksCount').textContent = data.stats.upcomingTasks;
+            document.getElementById('hoursContributed').textContent = data.stats.hoursContributed;
+            document.getElementById('eventsCompleted').textContent = data.stats.eventsCompleted;
+            document.getElementById('achievementsCount').textContent = data.stats.achievements;
+
+            renderChart('hoursChart','hoursChartEmptyState',data.charts.hoursByMonth,'bar','Hours Contributed');
+            renderChart('completionChart','completionChartEmptyState',data.charts.completionRate,'doughnut','Tasks');
+            renderChart('categoriesChart','categoriesChartEmptyState',data.charts.eventCategories,'doughnut','Events');
+        } catch(e) {
+            console.error(e);
+        }
+
+        try {
+            const upcoming = await fetch('/volunteer/api/dashboard/upcoming', {credentials:'same-origin'});
+            renderUpcomingTasks(await upcoming.json());
+        } catch(e) { console.error(e); }
+
+        try {
+            const recent = await fetch('/volunteer/api/dashboard/recent', {credentials:'same-origin'});
+            renderRecentEvents(await recent.json());
+        } catch(e) { console.error(e); }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadAllData);
+</script>
+</body>
+</html>

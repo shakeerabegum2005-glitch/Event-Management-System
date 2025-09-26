@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volunteer Application</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; background-color: #f8f9fa; color: #333; }
+        .navbar { background: #fff; padding: 1rem 0; position: fixed; top: 0; width: 100%; z-index: 1000; box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
+        .navbar-container { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+        .logo { font-size: 1.5rem; font-weight: bold; color: #4a6cf7; }
+        .nav-links { display: flex; list-style: none; gap: 2rem; }
+        .nav-links a { text-decoration: none; color: #333; font-weight: 500; }
+        .btn { background: #4a6cf7; color: white; padding: 0.8rem 1.5rem; border: none; border-radius: 8px; text-decoration: none; font-weight: 500; transition: all 0.3s ease; cursor: pointer; }
+        .btn:hover { background: #3a5cd8; }
+        .container { max-width: 800px; margin: 120px auto 50px; }
+        .card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .card h1 { font-size: 2rem; margin-bottom: 1.5rem; color: #333; text-align: center; }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
+        .form-group textarea, .form-group input { width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid #ccc; box-sizing: border-box; }
+        .form-check-group { display: flex; gap: 1.5rem; margin-bottom: 1.5rem; }
+        footer { background: #333; color: white; text-align: center; padding: 2rem; margin-top: 4rem; }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo">EventSphere</div>
+            <ul class="nav-links">
+                <li><a href="/user_dashboard">Home</a></li>
+                <li><a href="/events">Events</a></li>
+                <li><a href="/logout">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+  
+    <!-- Application Form Content -->
+    <div class="container">
+        <div class="card">
+            <h1>Volunteer Application Form</h1>
+            <form method="POST" action="{{ url_for('volunteer.apply_form') }}">
+                <div class="form-group">
+                    <label for="skills">Your Skills</label>
+                    <textarea id="skills" name="skills" rows="4" placeholder="e.g., First Aid, Event Planning, Public Speaking..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Your Availability</label>
+                    <div class="form-check-group">
+                        <label><input type="checkbox" name="availability" value="Weekdays"> Weekdays</label>
+                        <label><input type="checkbox" name="availability" value="Weekends"> Weekends</label>
+                        <label><input type="checkbox" name="availability" value="Mornings"> Mornings</label>
+                        <label><input type="checkbox" name="availability" value="Afternoons"> Afternoons</label>
+                    </div>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Complete My Registration</button>
+            </form>
+        </div>
+    </div>
+  
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2025 EventSphere. All Rights Reserved.</p>
+    </footer>
+</body>
+</html>

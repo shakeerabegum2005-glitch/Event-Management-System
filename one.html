@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Proposals</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+        :root {
+            --primary-color: #3f51b5; --primary-dark: #303f9f; --secondary-color: #ff9800;
+            --background-light: #f4f7f6; --card-background: #ffffff; --text-color-primary: #333;
+            --text-color-secondary: #666; --border-color: #e0e0e0; --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --green: #2ecc71; --orange: #ff9800; --red: #e74c3c;
+        }
+        body { font-family: 'Montserrat', sans-serif; margin: 0; background-color: var(--background-light); display: flex; color: var(--text-color-primary); }
+        .navbar { position: fixed; top: 0; left: 0; width: 100%; height: 60px; background-color: var(--card-background); box-shadow: var(--shadow); z-index: 1000; display: flex; align-items: center; }
+        .navbar-container { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 0 20px; }
+        .logo { font-size: 24px; font-weight: 700; color: var(--primary-color); display: flex; align-items: center; }
+        .logo i { margin-right: 10px; font-size: 28px; }
+        .navbar-user { display: flex; align-items: center; gap: 15px; }
+        .navbar-user span { font-weight: 500; color: var(--text-color-secondary); display:flex; align-items:center; gap: 5px; }
+        .btn { background-color: var(--primary-color); color: white; border: none; padding: 8px 16px; border-radius: 5px; cursor: pointer; font-size: 14px; font-weight: 600; transition: background-color 0.3s; }
+        .btn:hover { background-color: var(--primary-dark); }
+        .btn-approve { background-color: var(--green); }
+        .btn-approve:hover { background-color: #28b463; }
+        .btn-reject { background-color: var(--red); }
+        .btn-reject:hover { background-color: #c0392b; }
+        .sidebar { width: 250px; background-color: var(--card-background); box-shadow: var(--shadow); padding-top: 60px; position: fixed; height: 100%; box-sizing: border-box; }
+        .sidebar-menu { list-style: none; padding: 0; margin: 0; }
+        .sidebar-menu li a { display: block; padding: 15px 20px; color: var(--text-color-primary); text-decoration: none; display: flex; align-items: center; font-weight: 500; }
+        .sidebar-menu li a:hover, .sidebar-menu li a.active { background-color: var(--primary-color); color: white; border-radius: 0 50px 50px 0; }
+        .sidebar-menu li a i { margin-right: 15px; font-size: 18px; }
+        .main-content { flex-grow: 1; margin-left: 250px; padding: 80px 20px 20px; }
+        .proposals-container { background-color: var(--card-background); padding: 20px; border-radius: 10px; box-shadow: var(--shadow); }
+        .proposals-header h2 { font-size: 24px; margin: 0 0 20px 0; font-weight: 700; }
+        .table-container { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 12px 15px; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+        th { font-weight: 600; }
+        .status { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; text-transform: capitalize; }
+        .status.pending { background-color: rgba(255, 152, 0, 0.2); color: var(--orange); }
+        .status.approved { background-color: rgba(46, 204, 113, 0.2); color: var(--green); }
+        .status.rejected { background-color: rgba(231, 76, 60, 0.2); color: var(--red); }
+        .action-buttons button { margin-right: 5px; }
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--text-color-secondary); }
+        .empty-state i { font-size: 48px; margin-bottom: 15px; color: var(--border-color); }
+        .empty-state h3 { margin: 0 0 10px; font-weight: 600; }
+        .hide { display: none; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo"><i class="fas fa-cube"></i> EventSphere</div>
+            <div class="navbar-user">
+                <span><i class="fas fa-user-circle"></i> {{ user }}</span>
+                <a href="{{ url_for('auth.logout') }}" class="btn">Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <aside class="sidebar">
+        <ul class="sidebar-menu">
+            <li><a href="{{ url_for('admin.admin_dashboard') }}"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a></li>
+            <li><a href="{{ url_for('admin.manage_user') }}"><i class="fas fa-users"></i> <span>Manage Users</span></a></li>
+            <li><a href="{{ url_for('admin.event_proposals') }}" class="active"><i class="fas fa-calendar-check"></i> <span>Event Proposals</span></a></li>
+            <li><a href="{{ url_for('admin.monitor_events') }}"><i class="fas fa-calendar"></i> <span>Monitor Events</span></a></li>
+            <li><a href="{{ url_for('admin.reports') }}"><i class="fas fa-chart-pie"></i> <span>Reports</span></a></li>
+            <li><a href="{{ url_for('admin.settings') }}"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+        </ul>
+    </aside>
+    
+    <main class="main-content">
+        <section class="proposals-container">
+            <div class="proposals-header">
+                <h2>Event Proposals</h2>
+            </div>
+            
+            <div class="table-container" id="proposalsTableContainer">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Event Name</th><th>Proposed By</th><th>Date Proposed</th>
+                            <th>Status</th><th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="proposalsTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="empty-state hide" id="emptyState">
+                <i class="fas fa-calendar-plus"></i>
+                <h3>No Event Proposals Found</h3>
+                <p>When an organizer proposes a new event, it will appear here for your review.</p>
+            </div>
+        </section>
+    </main>
+    
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const proposalsTableContainer = document.getElementById('proposalsTableContainer');
+        const proposalsTableBody = document.getElementById('proposalsTableBody');
+        const emptyState = document.getElementById('emptyState');
+
+        async function fetchProposals() {
+            try {
+                const response = await fetch('/api/proposals');
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const proposals = await response.json();
+                renderProposals(proposals);
+            } catch (error) {
+                console.error("Failed to fetch proposals:", error);
+                proposalsTableContainer.classList.add('hide');
+                emptyState.classList.remove('hide');
+                emptyState.innerHTML = '<h3>Error loading data</h3><p>Could not fetch proposals.</p>';
+            }
+        }
+
+        function renderProposals(proposals) {
+            proposalsTableBody.innerHTML = ''; 
+
+            if (!proposals || proposals.length === 0) {
+                proposalsTableContainer.classList.add('hide');
+                emptyState.classList.remove('hide');
+            } else {
+                proposalsTableContainer.classList.remove('hide');
+                emptyState.classList.add('hide');
+                
+                proposals.forEach(p => {
+                    const row = document.createElement('tr');
+                    const isPending = p.status === 'pending';
+                    
+                    row.innerHTML = `
+                        <td>
+                            <strong>${p.event_name}</strong>
+                            <div style="font-size: 12px; color: #666;">Event Date: ${p.event_date}</div>
+                        </td>
+                        <td>${p.proposed_by}</td>
+                        <td>${p.proposed_date}</td>
+                        <td><span class="status ${p.status}">${p.status}</span></td>
+                        <td class="action-buttons">
+                            ${isPending ? `
+                                <button class="btn btn-sm btn-approve" data-id="${p.proposal_id}"><i class="fas fa-check"></i> Approve</button>
+                                <button class="btn btn-sm btn-reject" data-id="${p.proposal_id}"><i class="fas fa-times"></i> Reject</button>
+                            ` : `<span>No actions</span>` }
+                        </td>
+                    `;
+                    proposalsTableBody.appendChild(row);
+                });
+            }
+        }
+
+        async function updateProposalStatus(proposalId, newStatus) {
+            try {
+                const response = await fetch(`/api/proposals/${proposalId}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus }),
+                });
+                if (!response.ok) throw new Error('Failed to update status');
+                await fetchProposals();
+            } catch (error) {
+                console.error(`Error updating proposal to ${newStatus}:`, error);
+                alert(`Could not ${newStatus} the proposal.`);
+            }
+        }
+
+        proposalsTableBody.addEventListener('click', function(event) {
+            const button = event.target.closest('button');
+            if (!button) return;
+
+            const proposalId = button.dataset.id;
+            
+            if (button.classList.contains('btn-approve')) {
+                if (confirm('Are you sure you want to approve this event?')) {
+                    updateProposalStatus(proposalId, 'approved');
+                }
+            } else if (button.classList.contains('btn-reject')) {
+                if (confirm('Are you sure you want to reject this event?')) {
+                    updateProposalStatus(proposalId, 'rejected');
+                }
+            }
+        });
+
+        fetchProposals();
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Become a Volunteer</title>
+    <!-- We will use the same styles from your view.html -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        /* General Styles */
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; background-color: #f8f9fa; color: #333; }
+        .navbar { background: #fff; padding: 1rem 0; position: fixed; top: 0; width: 100%; z-index: 1000; box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
+        .navbar-container { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+        .logo { font-size: 1.5rem; font-weight: bold; color: #4a6cf7; }
+        .nav-links { display: flex; list-style: none; gap: 2rem; }
+        .nav-links a { text-decoration: none; color: #333; font-weight: 500; }
+        .btn { background: #4a6cf7; color: white; padding: 0.8rem 1.5rem; border: none; border-radius: 8px; text-decoration: none; font-weight: 500; transition: all 0.3s ease; }
+        .btn:hover { background: #3a5cd8; }
+        .btn-secondary { background: #6c757d; }
+        .btn-secondary:hover { background: #5a6268; }
+        .container { max-width: 800px; margin: 120px auto 50px; text-align: center; }
+        .card { background: white; padding: 3rem; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .card h1 { font-size: 2rem; margin-bottom: 1rem; color: #333; }
+        .card p { font-size: 1.1rem; color: #666; margin-bottom: 2rem; }
+        footer { background: #333; color: white; text-align: center; padding: 2rem; margin-top: 4rem; }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo">EventSphere</div>
+            <ul class="nav-links">
+                <li><a href="/user_dashboard">Home</a></li>
+                <li><a href="/events">Events</a></li>
+                <li><a href="/logout">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+  
+    <!-- Confirmation Content -->
+    <div class="container">
+        <div class="card">
+            <h1>Become a Volunteer</h1>
+            <p>By becoming a volunteer, you'll gain access to new opportunities and be able to sign up for specific event tasks. Are you ready to join us?</p>
+            
+            <!-- This link points to the application form route -->
+            <a href="{{ url_for('volunteer.apply_form') }}" class="btn" style="margin-right: 10px;">
+                Yes, I Want to Be a Volunteer!
+            </a>
+            <a href="{{ url_for('main.user_dashboard') }}" class="btn btn-secondary">
+                No, Take Me Back
+            </a>
+        </div>
+    </div>
+  
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2025 EventSphere. All Rights Reserved.</p>
+    </footer>
+</body>
+</html>

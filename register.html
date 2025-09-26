@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+        
+        :root {
+            --primary-color: #3f51b5;
+            --primary-dark: #303f9f;
+            --background-light: #f4f7f6;
+            --card-background: #ffffff;
+            --text-color-primary: #333;
+            --text-color-secondary: #666;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --green: #2ecc71;
+            --orange: #ff9800;
+            --red: #e74c3c;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            background-color: var(--background-light);
+            display: flex;
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: var(--card-background);
+            box-shadow: var(--shadow);
+            position: fixed;
+            height: 100%;
+            padding-top: 20px;
+        }
+
+        .sidebar-menu { list-style: none; padding: 0; margin: 0; }
+        .sidebar-menu li a {
+            display: flex; align-items: center;
+            padding: 15px 20px; color: var(--text-color-primary);
+            text-decoration: none; font-weight: 500; transition: all 0.2s;
+        }
+        .sidebar-menu li a:hover, .sidebar-menu li a.active {
+            background-color: var(--primary-color); color: white;
+        }
+        .sidebar-menu li a i { margin-right: 15px; font-size: 18px; }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+            width: calc(100% - 250px);
+        }
+
+        .manage-users {
+            background-color: var(--card-background);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        .users-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .users-header h2 { font-size: 24px; margin: 0; }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        .btn:hover { background-color: var(--primary-dark); }
+        .btn-secondary { background-color: #6c757d; }
+        .btn-secondary:hover { background-color: #5a6268; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+        thead { background-color: #f8f9fa; }
+
+        .user-info { display: flex; align-items: center; }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; margin-right: 15px; }
+        .user-name { font-weight: 600; }
+        .user-email { font-size: 12px; color: var(--text-color-secondary); }
+
+        .status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+        .status.active { background-color: rgba(46, 204, 113, 0.2); color: var(--green); }
+        .status.inactive { background-color: rgba(231, 76, 60, 0.2); color: var(--red); }
+
+        .action-cell { display: flex; align-items: center; gap: 15px; }
+        .action-cell button { background: none; border: none; font-size: 16px; cursor: pointer; padding: 5px; color: var(--text-color-secondary); }
+        .edit-btn:hover { color: var(--primary-color); }
+        .delete-btn:hover { color: var(--red); }
+        
+        .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 24px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--green); }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        .modal { display: none; position: fixed; z-index: 1001; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4); justify-content: center; align-items: center; }
+        .modal.active { display: flex; }
+        .modal-content { background-color: var(--card-background); padding: 30px; border-radius: 10px; max-width: 500px; width: 90%; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 15px; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); }
+        .modal-header h3 { margin: 0; }
+        .modal-close { background: none; border: none; font-size: 24px; cursor: pointer; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 5px; box-sizing: border-box; }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; padding-top: 15px; border-top: 1px solid var(--border-color); margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo"><i class="fas fa-cube"></i> EventSphere</div>
+            <div class="navbar-user">
+                <span><i class="fas fa-user-circle"></i> {{ user }}</span>
+                <a href="{{ url_for('auth.logout') }}" class="btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <aside class="sidebar">
+        <ul class="sidebar-menu">
+            <li><a href="{{ url_for('admin.admin_dashboard') }}"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a></li>
+            <li><a href="{{ url_for('admin.manage_user') }}"><i class="fas fa-users"></i> <span>Manage Users</span></a></li>
+            <li><a href="{{ url_for('admin.event_proposals') }}"><i class="fas fa-calendar-check"></i> <span>Event Proposals</span></a></li>
+            <li><a href="{{ url_for('admin.monitor_events') }}" class="active"><i class="fas fa-calendar"></i> <span>Monitor Events</span></a></li>
+            <li><a href="{{ url_for('admin.reports') }}"><i class="fas fa-chart-pie"></i> <span>Reports</span></a></li>
+            <li><a href="{{ url_for('admin.settings') }}"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <section id="manage-users" class="manage-users">
+            <div class="users-header">
+                <h2>Manage Users</h2>
+                <button class="btn" id="addUserBtn"><i class="fas fa-plus"></i> Add User</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Joined Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                    <!-- JS will populate this -->
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add New User</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="userForm">
+                <input type="hidden" id="editUserId">
+                <div class="form-group">
+                    <label for="userName">Full Name</label>
+                    <input type="text" id="userName" required>
+                </div>
+                <div class="form-group">
+                    <label for="userEmail">Email Address</label>
+                    <input type="email" id="userEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="userRole">Role</label>
+                    <select id="userRole" required>
+                        <option value="">Select a Role</option>
+                        <option value="admin">Admin</option>
+                        <option value="organizer">Organizer</option>
+                        <option value="volunteer">Volunteer</option>
+                        <option value="participant">Participant</option>
+                    </select>
+                </div>
+                <div class="form-group" id="passwordGroup">
+                    <label for="userPassword">Password</label>
+                    <input type="password" id="userPassword" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                    <button type="submit" class="btn" id="saveUserBtn">Save User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        let allUsers = [];
+
+        // DOM Elements
+        const usersTableBody = document.getElementById('usersTableBody');
+        const userModal = document.getElementById('userModal');
+        const addUserBtn = document.getElementById('addUserBtn');
+        const modalClose = document.querySelector('.modal-close');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const userForm = document.getElementById('userForm');
+        
+        // --- Renders the table from a list of user objects ---
+        const renderUsers = (users) => {
+            usersTableBody.innerHTML = '';
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                const isUserActive = user.status === 'active';
+                
+                row.innerHTML = `
+                    <td>
+                        <div class="user-info">
+                            <img src="${user.avatar}" alt="Avatar" class="user-avatar">
+                            <div>
+                                <div class="user-name">${user.name}</div>
+                                <div class="user-email">${user.email}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${user.role}</td>
+                    <td>${user.joined}</td>
+                    <td><span class="status ${user.status}">${user.status}</span></td>
+                    <td class="action-cell">
+                        <label class="switch" title="${isUserActive ? 'Deactivate User' : 'Activate User'}">
+                            <input type="checkbox" class="status-toggle" data-id="${user.id}" ${isUserActive ? 'checked' : ''}>
+                            <span class="slider"></span>
+                        </label>
+                        <button class="edit-btn" data-id="${user.id}" title="Edit User"><i class="fas fa-edit"></i></button>
+                        <button class="delete-btn" data-id="${user.id}" title="Permanently Delete User"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                usersTableBody.appendChild(row);
+            });
+        };
+
+        // --- Fetches ALL users (active and inactive) from the backend ---
+        const fetchUsers = async () => {
+            try {
+                const response = await fetch('/api/users');
+                if (!response.ok) throw new Error('Network error');
+                allUsers = await response.json();
+                renderUsers(allUsers);
+            } catch (error) {
+                console.error('Failed to fetch users:', error);
+                usersTableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:red;">Error loading users.</td></tr>';
+            }
+        };
+
+        // --- Event Delegation for Actions in the Table ---
+
+        // Listener for clicks (Edit and Delete buttons)
+        usersTableBody.addEventListener('click', async (e) => {
+            const editButton = e.target.closest('.edit-btn');
+            if (editButton) {
+                openModal(true, parseInt(editButton.dataset.id, 10));
+                return;
+            }
+
+            const deleteButton = e.target.closest('.delete-btn');
+            if (deleteButton) {
+                if (confirm('WARNING: This action is permanent and cannot be undone. Are you sure you want to permanently delete this user?')) {
+                    const userId = deleteButton.dataset.id;
+                    try {
+                        const response = await fetch(`/api/users/${userId}`, { method: 'DELETE' });
+                        const result = await response.json();
+                        if (!response.ok) throw new Error(result.error);
+                        alert(result.message); // Show success message
+                        await fetchUsers(); // Refresh the table
+                    } catch (error) {
+                        alert(`Could not delete user. Reason: ${error.message}`);
+                    }
+                }
+            }
+        });
+        
+        // Listener for changes (the Activate/Deactivate toggle switch)
+        usersTableBody.addEventListener('change', async (e) => {
+            const toggle = e.target.closest('.status-toggle');
+            if (toggle) {
+                const userId = toggle.dataset.id;
+                const endpoint = toggle.checked ? `/api/users/${userId}/activate` : `/api/users/${userId}/deactivate`;
+                try {
+                    const response = await fetch(endpoint, { method: 'POST' });
+                    if (!response.ok) throw new Error('Status update failed');
+                    await fetchUsers(); // Refresh list to show updated status
+                } catch (error) {
+                    console.error('Error toggling user status:', error);
+                    // If the API call fails, visually revert the switch to its original state
+                    toggle.checked = !toggle.checked;
+                }
+            }
+        });
+        
+        // --- Modal Handling Logic (for Add/Edit User) ---
+        
+        const openModal = (isEdit = false, userId = null) => {
+            userForm.reset();
+            document.getElementById('editUserId').value = '';
+            const passwordGroup = document.getElementById('passwordGroup');
+            
+            if (isEdit) {
+                document.getElementById('modalTitle').textContent = 'Edit User';
+                const user = allUsers.find(u => u.id === userId);
+                if (user) {
+                    document.getElementById('editUserId').value = user.id;
+                    document.getElementById('userName').value = user.name;
+                    document.getElementById('userEmail').value = user.email;
+                    document.getElementById('userRole').value = user.role.toLowerCase();
+                }
+                passwordGroup.style.display = 'none'; // Hide password field for editing
+                document.getElementById('userPassword').removeAttribute('required');
+            } else {
+                document.getElementById('modalTitle').textContent = 'Add New User';
+                passwordGroup.style.display = 'block'; // Show password field for new users
+                document.getElementById('userPassword').setAttribute('required', 'required');
+            }
+            userModal.classList.add('active');
+        };
+
+        const closeModal = () => userModal.classList.remove('active');
+
+        addUserBtn.addEventListener('click', () => openModal(false));
+        modalClose.addEventListener('click', closeModal);
+        cancelBtn.addEventListener('click', closeModal);
+
+        userForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const userId = document.getElementById('editUserId').value;
+            const isEdit = !!userId;
+
+            const userData = {
+                name: document.getElementById('userName').value,
+                email: document.getElementById('userEmail').value,
+                role: document.getElementById('userRole').value,
+            };
+            if (!isEdit) {
+                userData.password = document.getElementById('userPassword').value;
+            }
+
+            const url = isEdit ? `/api/users/${userId}` : '/api/users';
+            const method = isEdit ? 'PUT' : 'POST';
+
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(userData),
+                });
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Failed to save user');
+                }
+                await fetchUsers();
+                closeModal();
+            } catch (error) {
+                alert(`Could not save user: ${error.message}`);
+            }
+        });
+        
+        // Initial data load when the page is ready
+        fetchUsers();
+    });
+    </script>
+</body>
+</html>

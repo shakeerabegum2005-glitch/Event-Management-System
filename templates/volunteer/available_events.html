@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Events - VolunteerHub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+        :root {
+            --primary-color: #3f51b5;
+            --primary-dark: #303f9f;
+            --secondary-color: #ff9800;
+            --background-light: #f4f7f6;
+            --card-background: #ffffff;
+            --text-color-primary: #333;
+            --text-color-secondary: #666;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --blue: #2575fc;
+            --green: #2ecc71;
+            --orange: #ff9800;
+            --purple: #6a11cb;
+            --red: #ff416c;
+        }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-light);
+            display: flex;
+            min-height: 100vh;
+            color: var(--text-color-primary);
+        }
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background-color: var(--card-background);
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+        }
+        .navbar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 0 20px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+        }
+        .logo i {
+            margin-right: 10px;
+            font-size: 28px;
+        }
+        .navbar-user {
+            display: flex;
+            align-items: center;
+        }
+        .navbar-user span {
+            margin-right: 15px;
+            font-weight: 500;
+            color: var(--text-color-secondary);
+        }
+        .navbar-user i {
+            margin-right: 5px;
+            font-size: 18px;
+        }
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        .btn:hover {
+            background-color: var(--primary-dark);
+        }
+        .btn-secondary {
+            background-color: var(--text-color-secondary);
+            color: white;
+        }
+        .btn-secondary:hover {
+            background-color: #555;
+        }
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        .btn-success {
+            background-color: var(--green);
+        }
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background-color: var(--card-background);
+            box-shadow: var(--shadow);
+            padding-top: 80px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            z-index: 999;
+            transition: transform 0.3s ease-in-out;
+        }
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .sidebar-menu li a {
+            display: block;
+            padding: 15px 20px;
+            color: var(--text-color-primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .sidebar-menu li a i {
+            margin-right: 15px;
+            font-size: 18px;
+        }
+        .sidebar-menu li a:hover,
+        .sidebar-menu li a.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 0 50px 50px 0;
+        }
+        /* Main Content */
+        .main-content {
+            flex-grow: 1;
+            margin-left: 250px;
+            padding: 80px 20px 20px;
+            transition: margin-left 0.3s ease-in-out;
+        }
+        /* Available Events Section */
+        .events-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .events-header h2 {
+            font-size: 24px;
+            margin: 0;
+            font-weight: 700;
+        }
+        .search-bar {
+            position: relative;
+        }
+        .search-bar input {
+            padding: 8px 12px 8px 35px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 14px;
+            width: 250px;
+        }
+        .search-bar i {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-color-secondary);
+        }
+        .events-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .event-card {
+            background-color: var(--card-background);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+        }
+        .event-card:hover {
+            transform: translateY(-5px);
+        }
+        .event-card h3 {
+            margin-top: 0;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .event-details {
+            margin-bottom: 15px;
+        }
+        .event-details p {
+            margin: 5px 0;
+            color: var(--text-color-secondary);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+        }
+        .event-details i {
+            margin-right: 8px;
+            font-size: 14px;
+            color: var(--primary-color);
+        }
+        .event-tasks {
+            margin-bottom: 15px;
+        }
+        .event-tasks h4 {
+            margin: 0 0 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .task-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .task-list li {
+            padding: 5px 0;
+            font-size: 14px;
+            color: var(--text-color-secondary);
+            display: flex;
+            align-items: center;
+        }
+        .task-list li:before {
+            content: "\f00c";
+            font-family: "Font Awesome 5 Free";
+            font-weight: 900;
+            margin-right: 8px;
+            color: var(--green);
+        }
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background-color: var(--card-background);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-color-secondary);
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .event-details-modal {
+            margin-bottom: 15px;
+        }
+
+        .event-details-modal p {
+            margin: 8px 0;
+            color: var(--text-color-secondary);
+            display: flex;
+            align-items: center;
+        }
+
+        .event-details-modal i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+            color: var(--primary-color);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .form-group select,
+        .form-group textarea,
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .hours-input {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .hours-input input {
+            width: 80px;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            margin: 0 10px;
+            text-align: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .events-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100px;
+        }
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top: 4px solid var(--primary-color);
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-color-secondary);
+            grid-column: 1 / -1; /* Span across all columns in the grid */
+        }
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: #ccc;
+        }
+        .empty-state h3 {
+            margin: 0 0 10px;
+            font-size: 18px;
+        }
+        .empty-state p {
+            margin: 0;
+            font-size: 14px;
+        }
+        .no-tasks-message {
+            font-style: italic;
+            color: var(--text-color-secondary);
+            font-size: 13px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo">
+                <i class="fas fa-hands-helping"></i>
+                VolunteerHub
+            </div>
+            <div class="navbar-user">
+                <span><i class="fas fa-user-circle"></i> <span id="userName">{{ user }}</span></span>
+                <a href="{{ url_for('auth.logout') }}" class="btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </div>
+    </nav>
+     <aside class="sidebar">
+        <ul class="sidebar-menu">
+            <li>
+                {% if available_events and available_events|length > 0 %}
+                    <a href="{{ url_for('volunteer.volunteer_dashboard', event_id=available_events[0].event_id) }}" class="nav-link {% if request.endpoint == 'volunteer.volunteer_dashboard' %}active{% endif %}">
+                        <i class="fas fa-tachometer-alt"></i> <span>Dashboard</span>
+                    </a>
+                {% else %}
+                    <a href="#" class="nav-link disabled">
+                        <i class="fas fa-tachometer-alt"></i> <span>Dashboard</span>
+                    </a>
+                {% endif %}
+            </li>
+            <li>
+                <a href="{{ url_for('volunteer.available_events') }}" class="nav-link {% if request.endpoint == 'volunteer.available_events' %}active{% endif %}">
+                    <i class="fas fa-calendar-plus"></i> <span>Available Events</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('volunteer.my_tasks') }}" class="nav-link {% if request.endpoint == 'volunteer.my_tasks' %}active{% endif %}">
+                    <i class="fas fa-tasks"></i> <span>My Tasks</span>
+                </a>
+            </li>
+            <li>
+               <!-- THIS IS THE CORRECTED LINE -->
+<a href="{{ url_for('volunteer.event_history_page') }}" class="nav-link {% if request.endpoint == 'volunteer.event_history_page' %}active{% endif %}">
+    <i class="fas fa-history"></i> <span>Event History</span>
+</a>
+            </li>
+        </ul>
+    </aside>
+    
+
+
+    
+    <main class="main-content">
+    <div class="events-header">
+        <h2>Available Events</h2>
+        <div class="search-bar">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search events...">
+        </div>
+    </div>
+
+    <div id="eventsContainer" class="events-container">
+        {% if available_events %}
+            {% for event in available_events %}
+            <div class="event-card">
+                <h3>{{ event.title }}</h3>
+                <div class="event-details">
+                    <p><i class="fas fa-calendar-alt"></i> {{ event.event_date or 'Date not set' }}</p>
+                    <p><i class="fas fa-clock"></i> {{ event.event_time or 'Time not set' }}</p>
+                    <p><i class="fas fa-map-marker-alt"></i> {{ event.location if event.location else 'Location not specified' }}</p>
+                    <p><i class="fas fa-users"></i> {{ event.slots_available }} volunteer slots available</p>
+                </div>
+
+                <div class="event-tasks">
+                    <h4>Available Tasks:</h4>
+                    <ul class="task-list">
+                        {% for task in event.available_tasks %}
+                        <li>{{ task.task_description }}
+                            {% if task.skills_required %}
+                            (Skills: {{ task.skills_required }})
+                            {% endif %}
+                        </li>
+                        {% else %}
+                        <li class="no-tasks-message">No specific tasks listed or all tasks taken.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                {% if event.slots_available > 0 %}
+                    <button class="btn btn-sm register-btn" data-event-id="{{ event.event_id }}">Register</button>
+                {% else %}
+                    <button class="btn btn-sm btn-secondary" disabled>No Slots / Tasks</button>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-calendar-times"></i>
+                <h3>No events available</h3>
+                <p>There are no volunteer events available at this time. Please check back later.</p>
+            </div>
+        {% endif %}
+    </div>
+</main>
+
+<!-- ✅ Modal -->
+<div id="eventModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle">Event Registration</h3>
+            <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="event-details-modal">
+                <p><i class="fas fa-calendar-alt"></i> <span id="modalDate">-</span></p>
+                <p><i class="fas fa-clock"></i> <span id="modalTime">-</span></p>
+                <p><i class="fas fa-map-marker-alt"></i> <span id="modalLocation">-</span></p>
+            </div>
+
+            <!-- ✅ Only ONE select dropdown -->
+            <div class="form-group">
+                <label for="taskSelect">Select Task</label>
+                <select id="taskSelect" name="taskSelect" required>
+                    <option value="">Select a task</option>
+                </select>
+            </div>
+
+            <div class="hours-input">
+                <label for="hoursInput">Estimated Hours:</label>
+                <input type="number" id="hoursInput" name="hoursInput" min="1" max="12" value="4">
+                <span>hours</span>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="cancelBtn">Cancel</button>
+            <button class="btn" id="confirmBtn">Confirm Registration</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// API Service
+const apiService = {
+    registerForEvent: async (eventId, taskId, estimatedHours) => {
+        const response = await fetch("{{ url_for('volunteer.register_for_event') }}", {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                eventId: eventId,
+                taskId: taskId,
+                estimatedHours: estimatedHours
+            })
+        });
+        return await response.json();
+    }
+};
+
+// DOM Elements
+const eventModal = document.getElementById('eventModal');
+const modalClose = document.querySelectorAll('.modal-close');
+const cancelBtn = document.getElementById('cancelBtn');
+const confirmBtn = document.getElementById('confirmBtn');
+const searchInput = document.getElementById('searchInput');
+
+// Convert events from Flask to JS
+let eventsData = JSON.parse('{{ available_events | tojson | safe }}').reduce((acc, event) => {
+    acc[event.event_id] = {
+        title: event.title,
+        date: event.event_date,
+        time: event.event_time,
+        location: event.location,
+        tasks: event.available_tasks.map(task => ({
+            id: task.task_id,
+            name: task.task_description
+        }))
+    };
+    return acc;
+}, {});
+
+let currentEventId = null;
+
+// Functions
+function closeModals() {
+    eventModal.classList.remove('active');
+}
+
+function openEventModal(eventId) {
+    const event = eventsData[eventId];
+    if (event) {
+        currentEventId = eventId;
+        document.getElementById('modalTitle').textContent = `Register for ${event.title}`;
+        document.getElementById('modalDate').textContent = event.date;
+        document.getElementById('modalTime').textContent = event.time;
+        document.getElementById('modalLocation').textContent = event.location;
+
+        // Populate dropdown
+        const taskSelect = document.getElementById('taskSelect');
+        taskSelect.innerHTML = '<option value="">Select a task</option>';
+        if (event.tasks && event.tasks.length > 0) {
+            event.tasks.forEach(task => {
+                const option = document.createElement('option');
+                option.value = task.id;
+                option.textContent = task.name;
+                taskSelect.appendChild(option);
+            });
+        } else {
+            const option = document.createElement('option');
+            option.value = "";
+            option.textContent = "No tasks available for this event";
+            option.disabled = true;
+            taskSelect.appendChild(option);
+        }
+
+        eventModal.classList.add('active');
+    }
+}
+
+// Event Listeners
+modalClose.forEach(btn => btn.addEventListener('click', closeModals));
+cancelBtn.addEventListener('click', closeModals);
+
+confirmBtn.addEventListener('click', async () => {
+    const taskSelect = document.getElementById('taskSelect');
+    const hoursInput = document.getElementById('hoursInput');
+
+    if (!taskSelect.value) {
+        alert('Please select a task');
+        return;
+    }
+
+    try {
+        const result = await apiService.registerForEvent(
+            currentEventId,
+            taskSelect.value,
+            hoursInput.value
+        );
+
+        if (result.success) {
+            alert(result.message);
+            closeModals();
+            window.location.reload();
+        } else {
+            alert('Error: ' + result.message);
+        }
+    } catch (error) {
+        console.error('Error registering:', error);
+        alert('Error registering. Please try again.');
+    }
+});
+
+// Attach Register button clicks
+document.querySelectorAll('.register-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const eventId = this.getAttribute('data-event-id');
+        openEventModal(eventId);
+    });
+});
+
+// Search
+searchInput.addEventListener('input', (e) => {
+    const searchTerm = e.target.value.toLowerCase();
+    const eventCards = document.querySelectorAll('.event-card');
+
+    eventCards.forEach(card => {
+        const title = card.querySelector('h3').textContent.toLowerCase();
+        const location = card.querySelector('.event-details p:nth-child(3)').textContent.toLowerCase();
+        const tasks = card.querySelector('.task-list').textContent.toLowerCase();
+
+        if (title.includes(searchTerm) || location.includes(searchTerm) || tasks.includes(searchTerm)) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+});
+</script>
+</body>
+</html>

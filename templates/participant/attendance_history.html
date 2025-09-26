@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance History</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <!-- Your existing CSS styles go here -->
+    <style>
+        /* ... All of your CSS from the original file ... */
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+        :root {
+            --primary-color: #3f51b5;
+            --primary-dark: #303f9f;
+            --secondary-color: #ff9800;
+            --background-light: #f4f7f6;
+            --card-background: #ffffff;
+            --text-color-primary: #333;
+            --text-color-secondary: #666;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --blue: #2575fc;
+            --green: #2ecc71;
+            --orange: #ff9800;
+            --purple: #6a11cb;
+            --red: #ff416c;
+        }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-light);
+            display: flex;
+            min-height: 100vh;
+            color: var(--text-color-primary);
+        }
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background-color: var(--card-background);
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+        }
+        .navbar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 0 20px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+        }
+        .logo i {
+            margin-right: 10px;
+            font-size: 28px;
+        }
+        .navbar-user {
+            display: flex;
+            align-items: center;
+        }
+        .navbar-user span {
+            margin-right: 15px;
+            font-weight: 500;
+            color: var(--text-color-secondary);
+        }
+        .navbar-user i {
+            margin-right: 5px;
+            font-size: 18px;
+        }
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        .btn:hover {
+            background-color: var(--primary-dark);
+        }
+        .btn-secondary {
+            background-color: var(--text-color-secondary);
+            color: white;
+        }
+        .btn-secondary:hover {
+            background-color: #555;
+        }
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        .btn-success {
+            background-color: var(--green);
+        }
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background-color: var(--card-background);
+            box-shadow: var(--shadow);
+            padding-top: 80px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            z-index: 999;
+            transition: transform 0.3s ease-in-out;
+        }
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .sidebar-menu li a {
+            display: block;
+            padding: 15px 20px;
+            color: var(--text-color-primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .sidebar-menu li a i {
+            margin-right: 15px;
+            font-size: 18px;
+        }
+        .sidebar-menu li a:hover,
+        .sidebar-menu li a.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 0 50px 50px 0;
+        }
+        /* Main Content */
+        .main-content {
+            flex-grow: 1;
+            margin-left: 250px;
+            padding: 80px 20px 20px;
+            transition: margin-left 0.3s ease-in-out;
+        }
+        /* Attendance History Section */
+        .events-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .events-header h2 {
+            font-size: 24px;
+            margin: 0;
+            font-weight: 700;
+        }
+        .search-bar {
+            position: relative;
+        }
+        .search-bar input {
+            padding: 8px 12px 8px 35px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 14px;
+            width: 250px;
+        }
+        .search-bar i {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-color-secondary);
+        }
+        .attendance-history {
+            background-color: var(--card-background);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        thead {
+            background-color: #f8f9fa;
+        }
+        th {
+            font-weight: 600;
+            color: var(--text-color-primary);
+        }
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .status.attended {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: var(--green);
+        }
+        .status.missed {
+            background-color: rgba(255, 65, 108, 0.2);
+            color: var(--red);
+        }
+        .action-buttons button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--primary-color);
+            margin-right: 10px;
+            font-size: 16px;
+        }
+        .action-buttons button:hover {
+            color: var(--primary-dark);
+        }
+        .action-buttons button:disabled {
+            color: #ccc;
+            cursor: not-allowed;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-color-secondary);
+        }
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: var(--border-color);
+        }
+        .empty-state h3 {
+            margin: 0 0 10px;
+            font-weight: 600;
+        }
+        .empty-state p {
+            margin: 0;
+        }
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background-color: var(--card-background);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+            font-weight: 700;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-color-secondary);
+        }
+        
+        .modal-body {
+            margin-bottom: 20px;
+        }
+        
+        .event-details-modal {
+            margin-bottom: 15px;
+        }
+        
+        .event-details-modal p {
+            margin: 8px 0;
+            color: var(--text-color-secondary);
+            display: flex;
+            align-items: center;
+        }
+        
+        .event-details-modal i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+            color: var(--primary-color);
+        }
+        .event-details-modal strong {
+            color: var(--text-color-primary);
+            margin-left: 5px;
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        /* Notifications */
+        .notification-container {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            z-index: 1002;
+            max-width: 350px;
+        }
+        
+        .notification {
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: var(--shadow);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--primary-color);
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .notification-title {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .notification-close {
+            background: none;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            color: var(--text-color-secondary);
+        }
+        
+        .notification-body {
+            font-size: 14px;
+            color: var(--text-color-secondary);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo"><i class="fas fa-users"></i> EventHub</div>
+            <div class="navbar-user">
+                <!-- ✅ CORRECTED: Use the variable from Flask -->
+                <span><i class="fas fa-user-circle"></i> {{ participant_name }}</span>
+                <a href="{{ url_for('auth.logout') }}" class="btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <aside class="sidebar">
+        <ul class="sidebar-menu">
+            <li><a href="{{ url_for('participant.dashboard') }}" class="nav-link"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a></li>
+            <li><a href="{{ url_for('participant.register_events') }}" class="nav-link"><i class="fas fa-calendar-check"></i> <span>Registered Events</span></a></li>
+            <li><a href="{{ url_for('participant.attendance_history') }}" class="nav-link active"><i class="fas fa-history"></i> <span>Attendance History</span></a></li>
+          
+        </ul>
+    </aside>
+    
+    <main class="main-content">
+        <div class="events-header">
+            <h2>Attendance History</h2>
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search events...">
+            </div>
+        </div>
+        
+        <!-- ✅ CORRECTED: This section is now dynamic -->
+        <div class="attendance-history">
+            {% if history %}
+            <div class="table-container">
+                <table id="historyTable">
+                    <thead>
+                        <tr>
+                            <th>Event Title</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in history %}
+                        <tr>
+                            <td>{{ item.title }}</td>
+                            <td>{{ item.event_date.strftime('%B %d, %Y') }}</td>
+                            <td>
+                                <span class="status {{ item.status | lower }}">{{ item.status | capitalize }}</span>
+                            </td>
+                            <td class="action-buttons">
+                                <button class="feedback-btn"
+                                        data-event-id="{{ item.event_id }}"
+                                        data-event-title="{{ item.title }}"
+                                        data-event-date="{{ item.event_date.strftime('%B %d, %Y') }}"
+                                        data-event-location="{{ item.location }}"
+                                        {% if item.feedback_given %}disabled title="Feedback already submitted"{% endif %}>
+                                    <i class="fas fa-comment-dots"></i> Feedback
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-history"></i>
+                <h3>No Attendance History</h3>
+                <p>Your attendance history will appear here once you attend events.</p>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+    
+    <div id="feedbackModal" class="modal">
+        <!-- ... Your existing modal content ... -->
+        <div class="modal-content">
+             <div class="modal-header">
+                <h3>Event Feedback for <strong id="feedbackEventTitle"></strong></h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="event-details-modal">
+                    <p><i class="fas fa-calendar-alt"></i> <span id="feedbackEventDate"></span></p>
+                    <p><i class="fas fa-map-marker-alt"></i> <span id="feedbackEventLocation"></span></p>
+                </div>
+                <form id="feedbackForm">
+                    <input type="hidden" id="feedbackEventId" name="eventId">
+                    <div class="form-group">
+                        <label for="eventRating">Rate this Event</label>
+                        <select id="eventRating" name="eventRating" required>
+                            <option value="">Select a rating</option>
+                            <option value="5">5 - Excellent</option>
+                            <option value="4">4 - Very Good</option>
+                            <option value="3">3 - Good</option>
+                            <option value="2">2 - Fair</option>
+                            <option value="1">1 - Poor</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="feedbackComments">Your Feedback</label>
+                        <textarea id="feedbackComments" name="feedbackComments" rows="4" placeholder="Share your experience and suggestions..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelFeedbackBtn">Cancel</button>
+                <button class="btn" id="submitFeedbackBtn">Submit Feedback</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification-container" id="notificationContainer"></div>
+    
+    <!-- ✅ CORRECTED: Updated JavaScript -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const feedbackModal = document.getElementById('feedbackModal');
+        const modalCloseButtons = document.querySelectorAll('.modal-close, #cancelFeedbackBtn');
+        const submitFeedbackBtn = document.getElementById('submitFeedbackBtn');
+        const notificationContainer = document.getElementById('notificationContainer');
+        const historyTable = document.getElementById('historyTable'); // Get the table
+
+        function closeModals() {
+            feedbackModal.classList.remove('active');
+            document.getElementById('feedbackForm').reset(); // Reset form on close
+        }
+
+        function showNotification(title, message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            // Optional: add different styles for error/success
+            // notification.classList.add(type); 
+            notification.innerHTML = `
+                <div class="notification-header">
+                    <div class="notification-title">${title}</div>
+                    <button class="notification-close">&times;</button>
+                </div>
+                <div class="notification-body">${message}</div>
+            `;
+            notificationContainer.appendChild(notification);
+            notification.querySelector('.notification-close').addEventListener('click', () => notification.remove());
+            setTimeout(() => notification.remove(), 5000);
+        }
+
+        // --- Event Listener for Feedback Buttons (using Event Delegation) ---
+        if (historyTable) {
+             historyTable.addEventListener('click', function(e) {
+                const feedbackButton = e.target.closest('.feedback-btn');
+                if (feedbackButton) {
+                    // Populate modal with data from the button's data-* attributes
+                    document.getElementById('feedbackEventId').value = feedbackButton.dataset.eventId;
+                    document.getElementById('feedbackEventTitle').textContent = feedbackButton.dataset.eventTitle;
+                    document.getElementById('feedbackEventDate').textContent = feedbackButton.dataset.eventDate;
+                    document.getElementById('feedbackEventLocation').textContent = feedbackButton.dataset.eventLocation;
+                    
+                    feedbackModal.classList.add('active'); // Show the modal
+                }
+            });
+        }
+       
+        // --- Modal close listeners ---
+        modalCloseButtons.forEach(btn => {
+            btn.addEventListener('click', closeModals);
+        });
+        
+        // --- Submit Feedback Listener ---
+        submitFeedbackBtn.addEventListener('click', () => {
+            const rating = document.getElementById('eventRating').value;
+            if (!rating) {
+                showNotification('Feedback Error', 'Please select a rating.', 'error');
+                return;
+            }
+            
+            // Here you would typically send the data to a backend endpoint with fetch()
+            // For now, we'll just show a success message.
+            const eventId = document.getElementById('feedbackEventId').value;
+            console.log(`Submitting feedback for event ID: ${eventId}`);
+
+            showNotification('Feedback Submitted', 'Thank you for your valuable feedback!');
+            closeModals();
+
+            // Disable the button that was just clicked
+            const buttonToDisable = document.querySelector(`.feedback-btn[data-event-id='${eventId}']`);
+            if (buttonToDisable) {
+                buttonToDisable.disabled = true;
+                buttonToDisable.title = "Feedback already submitted";
+            }
+        });
+
+        // --- Search Functionality ---
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput && historyTable) {
+            searchInput.addEventListener('keyup', function() {
+                const filter = searchInput.value.toUpperCase();
+                const rows = historyTable.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+                for (let i = 0; i < rows.length; i++) {
+                    let titleCell = rows[i].getElementsByTagName('td')[0];
+                    if (titleCell) {
+                        if (titleCell.textContent.toUpperCase().indexOf(filter) > -1) {
+                            rows[i].style.display = "";
+                        } else {
+                            rows[i].style.display = "none";
+                        }
+                    }
+                }
+            });
+        }
+    });
+    </script>
+</body>
+</html>

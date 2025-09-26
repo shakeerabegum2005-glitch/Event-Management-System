@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Event</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+        :root {
+            --primary-color: #3f51b5;
+            --primary-dark: #303f9f;
+            --secondary-color: #ff9800;
+            --background-light: #f4f7f6;
+            --card-background: #ffffff;
+            --text-color-primary: #333;
+            --text-color-secondary: #666;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --blue: #2575fc;
+            --green: #2ecc71;
+            --orange: #ff9800;
+            --purple: #6a11cb;
+            --red: #ff416c;
+        }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-light);
+            display: flex;
+            min-height: 100vh;
+            color: var(--text-color-primary);
+        }
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background-color: var(--card-background);
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+        }
+        .navbar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 0 20px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+        }
+        .logo i {
+            margin-right: 10px;
+            font-size: 28px;
+        }
+        .navbar-user {
+            display: flex;
+            align-items: center;
+        }
+        .navbar-user span {
+            margin-right: 15px;
+            font-weight: 500;
+            color: var(--text-color-secondary);
+        }
+        .navbar-user i {
+            margin-right: 5px;
+            font-size: 18px;
+        }
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        .btn:hover {
+            background-color: var(--primary-dark);
+        }
+        .btn-secondary {
+            background-color: var(--text-color-secondary);
+            color: white;
+        }
+        .btn-secondary:hover {
+            background-color: #555;
+        }
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background-color: var(--card-background);
+            box-shadow: var(--shadow);
+            padding-top: 80px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            z-index: 999;
+            transition: transform 0.3s ease-in-out;
+        }
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .sidebar-menu li a {
+            display: block;
+            padding: 15px 20px;
+            color: var(--text-color-primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .sidebar-menu li a i {
+            margin-right: 15px;
+            font-size: 18px;
+        }
+        .sidebar-menu li a:hover,
+        .sidebar-menu li a.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 0 50px 50px 0;
+        }
+        /* Main Content */
+        .main-content {
+            flex-grow: 1;
+            margin-left: 250px;
+            padding: 80px 20px 20px;
+            transition: margin-left 0.3s ease-in-out;
+        }
+        /* Create Event Form */
+        .create-event-form {
+            background-color: var(--card-background);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .create-event-form h2 {
+            margin-top: 0;
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: 'Montserrat', sans-serif;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+            margin-top: 20px;
+        }
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo">
+                <i class="fas fa-calendar-alt"></i>
+                EventOrganizer
+            </div>
+            <div class="navbar-user">
+                <span><i class="fas fa-user-circle"></i> Organizer</span>
+                <button class="btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+    </nav>
+    
+        <aside class="sidebar">
+    <ul class="sidebar-menu">
+        <li><a href="{{ url_for('organizer.dashboard') }}" class="nav-link active"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a></li>
+        <li><a href="{{ url_for('organizer.myevents') }}" class="nav-link"><i class="fas fa-calendar-check"></i> <span>My Events</span></a></li>
+        <li><a href="{{ url_for('organizer.create_event') }}" class="nav-link"><i class="fas fa-plus-circle"></i> <span>Create Event</span></a></li>
+        <li><a href="{{ url_for('organizer.volunteers') }}" class="nav-link"><i class="fas fa-users"></i> <span>Volunteers</span></a></li>
+        <li><a href="{{ url_for('organizer.participants') }}" class="nav-link"><i class="fas fa-user-friends"></i> <span>Participants</span></a></li>
+        <li><a href="{{ url_for('organizer.requests') }}" class="nav-link"><i class="fas fa-chart-bar"></i> <span>Requests</span></a></li>
+        
+    </ul>
+</aside>
+<main class="main-content">
+    <section id="create-event" class="create-event-form">
+        <h2>Create New Event</h2>
+        <form id="newEventForm" method="POST" action="{{ url_for('organizer.create_event') }}">
+            
+            <!-- Event Title -->
+            <div class="form-group">
+                <label for="eventTitle">Event Title</label>
+                <input type="text" id="eventTitle" name="eventTitle" required>
+            </div>
+            
+            <!-- Event Description -->
+            <div class="form-group">
+                <label for="eventDescription">Description</label>
+                <textarea id="eventDescription" name="eventDescription" required></textarea>
+            </div>
+            
+            <!-- Date & Time -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="eventDate">Date</label>
+                    <input type="date" id="eventDate" name="eventDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="eventTime">Time</label>
+                    <input type="time" id="eventTime" name="eventTime" required>
+                </div>
+            </div>
+            
+            <!-- Location -->
+            <div class="form-group">
+                <label for="eventLocation">Location</label>
+                <input type="text" id="eventLocation" name="eventLocation" required>
+            </div>
+            
+            <!-- Volunteers & Category -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="volunteerRequirement">Volunteers Needed</label>
+                    <input type="number" id="volunteerRequirement" name="volunteerRequirement" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="eventCategory">Category</label>
+                    <select id="eventCategory" name="eventCategory" required>
+                        <option value="">Select Category</option>
+                        <option value="community">Community Service</option>
+                        <option value="education">Education</option>
+                        <option value="environment">Environment</option>
+                        <option value="health">Health</option>
+                        <option value="fundraising">Fundraising</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Tasks -->
+            <div class="form-group">
+                <label for="eventTasks">Volunteer Tasks (comma separated)</label>
+                <input type="text" id="eventTasks" name="eventTasks" placeholder="e.g., Registration, Setup, Cleanup">
+            </div>
+            
+            <!-- Status -->
+            <!-- <div class="form-group">
+                <label for="eventStatus">Status</label>
+                <select id="eventStatus" name="eventStatus" required>
+                    <option value="upcoming" selected>Upcoming</option>
+                    <option value="ongoing">Ongoing</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+            </div> -->
+            
+            <!-- Form Buttons -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="window.location.href= '{{ url_for('organizer.myevents') }}' ">Cancel</button>
+
+                <button type="submit" class="btn">Create Event</button>
+            </div>
+        </form>
+    </section>
+</main>
+
+    
+    <!-- <script>
+document.getElementById("newEventForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    let formData = new FormData(this);
+
+    fetch("{{ url_for('organizer.create_event') }}", {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            alert("✅ Event created successfully!");
+            // Redirect to My Events page
+            window.location.href = "{{ url_for('organizer.myevents') }}";
+        } else {
+            alert("❌ Failed to create event: " + (data.error || "Unknown error"));
+        }
+    })
+    .catch(err => {
+        console.error("Error:", err);
+        alert("⚠️ Something went wrong. Please try again.");
+    });
+});
+</script> -->
+<script>
+        document.getElementById("newEventForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+
+            fetch("{{ url_for('organizer.create_event') }}", {
+                method: "POST",
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert("✅ Event proposal submitted successfully! It is now waiting for admin approval.");
+                    window.location.href = "{{ url_for('organizer.requests') }}";
+                } else {
+                    alert("❌ Failed to create event proposal: " + (data.error || "Unknown error"));
+                }
+            })
+            .catch(err => {
+                console.error("Error:", err);
+                alert("⚠️ Something went wrong. Please try again.");
+            });
+        });
+    </script>
+
+
+
+</body>
+</html>

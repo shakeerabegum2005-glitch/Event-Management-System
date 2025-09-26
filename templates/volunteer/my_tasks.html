@@ -1,0 +1,676 @@
+<!-- save this as templates/volunteer/my_tasks.html -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Tasks - VolunteerHub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        /* All your existing CSS remains unchanged */
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+
+        :root {
+            --primary-color: #3f51b5;
+            --primary-dark: #303f9f;
+            --secondary-color: #ff9800;
+            --background-light: #f4f7f6;
+            --card-background: #ffffff;
+            --text-color-primary: #333;
+            --text-color-secondary: #666;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --blue: #2575fc;
+            --green: #2ecc71;
+            --orange: #ff9800;
+            --purple: #6a11cb;
+            --red: #ff416c;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-light);
+            display: flex;
+            min-height: 100vh;
+            color: var(--text-color-primary);
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background-color: var(--card-background);
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+        }
+
+        .logo i {
+            margin-right: 10px;
+            font-size: 28px;
+        }
+
+        .navbar-user {
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar-user span {
+            margin-right: 15px;
+            font-weight: 500;
+            color: var(--text-color-secondary);
+        }
+
+        .navbar-user i {
+            margin-right: 5px;
+            font-size: 18px;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background-color: var(--text-color-secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #555;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-success {
+            background-color: var(--green);
+        }
+
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background-color: var(--card-background);
+            box-shadow: var(--shadow);
+            padding-top: 80px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            z-index: 999;
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-menu li a {
+            display: block;
+            padding: 15px 20px;
+            color: var(--text-color-primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .sidebar-menu li a i {
+            margin-right: 15px;
+            font-size: 18px;
+        }
+
+        .sidebar-menu li a:hover,
+        .sidebar-menu li a.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 0 50px 50px 0;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex-grow: 1;
+            margin-left: 250px;
+            padding: 80px 20px 20px;
+            transition: margin-left 0.3s ease-in-out;
+        }
+
+        /* My Tasks Section */
+        .my-tasks-container {
+            background-color: var(--card-background);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .my-tasks-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .my-tasks-header h2 {
+            font-size: 24px;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+        }
+
+        .filter-btn {
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            background-color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 15px;
+            transition: transform 0.2s;
+        }
+
+        .task-item:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+
+        .task-item.completed {
+            opacity: 0.7;
+        }
+
+        .task-item.completed .task-info h4 {
+            text-decoration: line-through;
+        }
+
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+            cursor: pointer;
+        }
+
+        .task-content {
+            display: flex;
+            align-items: center;
+            flex-grow: 1;
+        }
+
+        .task-info {
+            flex-grow: 1;
+        }
+
+        .task-info h4 {
+            margin: 0 0 5px;
+            font-weight: 600;
+        }
+
+        .task-info p {
+            margin: 0;
+            color: var(--text-color-secondary);
+            font-size: 14px;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--card-background);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-color-secondary);
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .event-details-modal {
+            margin-bottom: 15px;
+        }
+
+        .event-details-modal p {
+            margin: 8px 0;
+            color: var(--text-color-secondary);
+            display: flex;
+            align-items: center;
+        }
+
+        .event-details-modal i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+            color: var(--primary-color);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .hours-input {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .hours-input input {
+            width: 80px;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            margin: 0 10px;
+            text-align: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100px;
+        }
+
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top: 4px solid var(--primary-color);
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .no-tasks {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-color-secondary);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo">
+                <i class="fas fa-hands-helping"></i>
+                VolunteerHub
+            </div>
+            <div class="navbar-user">
+                <span><i class="fas fa-user-circle"></i> <span id="userName">{{ session['username'] }}</span></span>
+                <a href="{{ url_for('auth.logout') }}" class="btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <ul class="sidebar-menu">
+            <li><a href="{{ url_for('volunteer.volunteer_dashboard', event_id=1) }}"><i
+                        class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+            <li><a href="{{ url_for('volunteer.available_events') }}"><i class="fas fa-calendar-plus"></i> Available
+                    Events</a></li>
+            <li><a href="{{ url_for('volunteer.my_tasks') }}" class="active"><i class="fas fa-tasks"></i> My Tasks</a>
+            </li>
+            <li><!-- THIS IS THE CORRECTED LINE -->
+<a href="{{ url_for('volunteer.event_history_page') }}" class="nav-link {% if request.endpoint == 'volunteer.event_history_page' %}active{% endif %}">
+    <i class="fas fa-history"></i> <span>Event History</span>
+</a></li>
+        </ul>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-content">
+        <div class="my-tasks-container">
+            <div class="my-tasks-header">
+                <h2>My Tasks</h2>
+                <div class="filter-bar">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="upcoming">Upcoming</button>
+                    <button class="filter-btn" data-filter="in-progress">In Progress</button>
+                    <button class="filter-btn" data-filter="completed">Completed</button>
+                </div>
+            </div>
+            <div id="tasksList">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal -->
+    <div id="taskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="taskModalTitle">Task Details</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p><i class="fas fa-tasks"></i> <span id="taskModalTask">-</span></p>
+                <p><i class="fas fa-calendar-alt"></i> <span id="taskModalDate">-</span></p>
+                <p><i class="fas fa-clock"></i> <span id="taskModalTime">-</span></p>
+                <p><i class="fas fa-map-marker-alt"></i> <span id="taskModalLocation">-</span></p>
+                <p id="taskModalDescription">-</p>
+                <div class="hours-input">
+                    <label>Hours Worked:</label>
+                    <input type="number" id="taskHoursInput" min="1" max="12" value="3">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary modal-close">Cancel</button>
+                <button class="btn btn-success" id="completeTaskBtn">Mark Complete</button>
+                
+            </div>
+        </div>
+    </div>
+
+    
+<script>
+    // --- Global Variables ---
+    let allTasks = [];
+    let currentFilter = "all";
+    let currentTask = null;
+
+    // --- DOM Element References ---
+    const tasksList = document.getElementById("tasksList");
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    const taskModal = document.getElementById("taskModal");
+    const completeTaskBtn = document.getElementById("completeTaskBtn");
+
+    /**
+     * Renders a single task item and appends it to the list.
+     */
+    function renderTask(task) {
+        const div = document.createElement("div");
+        div.className = `task-item ${task.status === 'completed' ? 'completed' : ''}`;
+        
+        div.innerHTML = `
+            <div class="task-content">
+                <input type="checkbox" class="task-checkbox" 
+                    ${task.status === "completed" ? "checked disabled" : ""} 
+                    data-id="${task.id}">
+                <div class="task-info">
+                    <h4>${task.title}</h4>
+                    <p>${task.date} | ${task.location}</p>
+                    <p><small>${task.description || ''}</small></p>
+                </div>
+            </div>
+            <div class="task-actions">
+                <button class="btn btn-sm view-details-btn" data-id="${task.id}">
+                    View Details
+                </button>
+            </div>
+        `;
+
+        // ✅ Corrected: Absolute path for task status update
+        div.querySelector(".task-checkbox").addEventListener("change", async e => {
+            const taskId = e.target.dataset.id;
+            try {
+                const res = await fetch(`/volunteer/tasks/${taskId}/status`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ status: "completed", hours_worked: 3 })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert(data.message);
+                } else {
+                    alert("❌ Failed: " + data.message);
+                }
+            } catch (err) {
+                alert("⚠️ Network Error: " + err);
+            }
+            loadTasks(currentFilter);
+        });
+
+        // Event listener for 'View Details' button
+        div.querySelector(".view-details-btn").addEventListener("click", () => openTaskModal(task.id));
+
+        return div;
+    }
+
+    /**
+     * Finds a task by its ID and opens the modal with its details.
+     */
+    function openTaskModal(id) {
+        const task = allTasks.find(t => t.id == id);
+        if (!task) return;
+
+        currentTask = task;
+        document.getElementById("taskModalTitle").textContent = task.title;
+        document.getElementById("taskModalTask").textContent = task.description;
+        document.getElementById("taskModalDate").textContent = task.date;
+        document.getElementById("taskModalTime").textContent = task.time;
+        document.getElementById("taskModalLocation").textContent = task.location;
+        document.getElementById("taskModalDescription").textContent = task.description;
+        document.getElementById("taskHoursInput").value = task.hours_worked || 3;
+        completeTaskBtn.style.display = task.status === "completed" ? "none" : "block";
+        taskModal.classList.add("active");
+    }
+
+    /**
+     * Closes the task details modal.
+     */
+    function closeModal() {
+        taskModal.classList.remove("active");
+        currentTask = null;
+    }
+    document.querySelectorAll(".modal-close").forEach(btn =>
+        btn.addEventListener("click", closeModal)
+    );
+
+    /**
+     * Event listener for the 'Mark Complete' button inside the modal.
+     */
+    completeTaskBtn.addEventListener("click", async () => {
+        if (!currentTask) return;
+
+        const hours = document.getElementById("taskHoursInput").value;
+        if (!hours || hours < 1) {
+            alert("Please enter a valid number of hours.");
+            return;
+        }
+
+        try {
+            // ✅ Corrected: Absolute path for task status update
+            const res = await fetch(`/volunteer/tasks/${currentTask.id}/status`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status: "completed", hours_worked: hours })
+            });
+
+            const data = await res.json();
+            if (data.success) {
+                alert(data.message);
+            } else {
+                alert("❌ Failed: " + data.message);
+            }
+        } catch (err) {
+            alert("⚠️ Network Error: " + err);
+        }
+
+        closeModal();
+        loadTasks(currentFilter);
+    });
+
+    /**
+     * Fetches tasks from the backend API based on the selected filter.
+     */
+    async function loadTasks(filter = "all") {
+        tasksList.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+        try {
+            // ✅ Corrected: Absolute path for task fetching
+            const res = await fetch(`/volunteer/my_tasks?ajax=1&filter=${filter}`);
+            if (!res.ok) {
+                throw new Error(`HTTP error ${res.status}: ${res.statusText}`);
+            }
+            const data = await res.json();
+            allTasks = data;
+            tasksList.innerHTML = "";
+
+            if (!data || data.length === 0) {
+                tasksList.innerHTML = "<div class='no-tasks'><h3>No tasks found</h3><p>There are no tasks matching this filter.</p></div>";
+                return;
+            }
+
+            data.forEach(task => tasksList.appendChild(renderTask(task)));
+
+        } catch (err) {
+            console.error("Failed to fetch tasks:", err);
+            tasksList.innerHTML = "<div class='no-tasks'><h3>Error loading tasks</h3><p>Could not connect to the server. Please try again later.</p></div>";
+        }
+    }
+
+    // --- Initial Setup ---
+    filterBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+            filterBtns.forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            currentFilter = btn.dataset.filter;
+            loadTasks(currentFilter);
+        });
+    });
+
+    document.addEventListener("DOMContentLoaded", () => loadTasks());
+</script>
+
+</body>
+</html>

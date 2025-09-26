@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF--8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registered Events</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+        :root {
+            --primary-color: #3f51b5;
+            --primary-dark: #303f9f;
+            --background-light: #f4f7f6;
+            --card-background: #ffffff;
+            --text-color-primary: #333;
+            --text-color-secondary: #666;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --blue: #2575fc;
+            --green: #2ecc71;
+        }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-light);
+            display: flex;
+            min-height: 100vh;
+            color: var(--text-color-primary);
+        }
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background-color: var(--card-background);
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+        }
+        .navbar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 0 20px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+        }
+        .logo i { margin-right: 10px; font-size: 28px; }
+        .navbar-user { display: flex; align-items: center; }
+        .navbar-user span { margin-right: 15px; font-weight: 500; color: var(--text-color-secondary); }
+        .navbar-user i { margin-right: 5px; font-size: 18px; }
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .btn:hover { background-color: var(--primary-dark); }
+        .btn-success { background-color: var(--green); }
+        .btn-success:hover { background-color: #27ae60; }
+        .btn-secondary { background-color: var(--text-color-secondary); }
+        .btn-secondary:hover { background-color: #555; }
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background-color: var(--card-background);
+            box-shadow: var(--shadow);
+            padding-top: 80px;
+            position: fixed;
+            left: 0; top: 0; bottom: 0;
+            z-index: 999;
+        }
+        .sidebar-menu { list-style: none; padding: 0; margin: 0; }
+        .sidebar-menu li a {
+            display: flex; align-items: center;
+            padding: 15px 20px;
+            color: var(--text-color-primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .sidebar-menu li a i { margin-right: 15px; font-size: 18px; }
+        .sidebar-menu li a:hover,
+        .sidebar-menu li a.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 0 50px 50px 0;
+        }
+        /* Main */
+        .main-content { flex-grow: 1; margin-left: 250px; padding: 80px 20px 20px; }
+        .calendar-container {
+            background-color: var(--card-background);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+        .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .calendar-header h2 { font-size: 24px; margin: 0; font-weight: 700; }
+        .calendar-nav { display: flex; gap: 10px; }
+        .calendar-nav button { background: var(--primary-color); color: white; border: none; border-radius: 5px; padding: 5px 10px; cursor: pointer; }
+        .calendar-grid {
+            display: grid; grid-template-columns: repeat(7, 1fr);
+            gap: 1px; background: var(--border-color); border-radius: 5px; overflow: hidden;
+        }
+        .calendar-day-header { background: var(--primary-color); color: white; padding: 10px; text-align: center; font-weight: 600; }
+        .calendar-day { background: white; min-height: 100px; padding: 8px; position: relative; }
+        .calendar-day-number { font-weight: 600; margin-bottom: 5px; }
+        .calendar-event { background: var(--blue); color: white; border-radius: 3px; padding: 3px 5px; margin-bottom: 3px; font-size: 12px; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+        .calendar-day.other-month { background: #f8f9fa; color: #aaa; }
+        .calendar-day.today { background: rgba(63, 81, 181, 0.1); }
+        .calendar-day.today .calendar-day-number { color: var(--primary-color); font-weight: 700; }
+        /* Modal Styles */
+        .modal {
+            display: none; position: fixed; z-index: 1001; left: 0; top: 0;
+            width: 100%; height: 100%; overflow: auto;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center; align-items: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background-color: var(--card-background); padding: 25px; border-radius: 10px;
+            box-shadow: var(--shadow); max-width: 500px; width: 90%;
+            position: relative; animation: fadeIn 0.3s;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; margin-bottom: 20px; }
+        .modal-header h3 { margin: 0; font-weight: 700; font-size: 20px; }
+        .modal-close { background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-color-secondary); }
+        .modal-body p { margin: 10px 0; color: var(--text-color-secondary); display: flex; align-items: center; font-size: 16px; }
+        .modal-body i { margin-right: 12px; width: 20px; text-align: center; color: var(--primary-color); }
+        .modal-body strong { color: var(--text-color-primary); }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; padding-top: 20px; border-top: 1px solid var(--border-color); margin-top: 20px; }
+        /* Notification Styles */
+        .notification {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            background-color: var(--green); color: white; padding: 15px 25px;
+            border-radius: 8px; box-shadow: var(--shadow); z-index: 2000;
+            display: none; animation: slideDown 0.4s;
+        }
+        @keyframes slideDown { from { top: -100px; opacity: 0; } to { top: 20px; opacity: 1; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo"><i class="fas fa-users"></i> EventHub</div>
+            <div class="navbar-user">
+                <span><i class="fas fa-user-circle"></i> Participant</span>
+                <button class="btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <aside class="sidebar">
+    <ul class="sidebar-menu">
+        <li>
+          <a href="{{ url_for('participant.dashboard') }}" class="nav-link ">
+    <i class="fas fa-tachometer-alt"></i> <span>Dashboard</span>
+</a>
+
+
+        </li>
+        <li>
+           <a href="{{ url_for('participant.register_events') }}" class="nav-link active">
+    <i class="fas fa-calendar-check"></i> <span>Registered Events</span>
+</a>
+
+        </li>
+        
+        <li>
+            <a href="{{ url_for('participant.attendance_history') }}" class="nav-link ">
+    <i class="fas fa-history"></i> <span>Attendance History</span>
+</a>
+
+    </ul>
+</aside>
+
+
+    <main class="main-content">
+        <div class="calendar-container">
+            <div class="calendar-header">
+                <h2 id="currentMonthYear"></h2>
+                <div class="calendar-nav">
+                    <button id="prevMonth"><i class="fas fa-chevron-left"></i></button>
+                    <button id="nextMonth"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+            <div class="calendar-grid">
+                <!-- Day headers will be injected by JS -->
+            </div>
+            <div class="calendar-grid" id="calendar"></div>
+        </div>
+    </main>
+
+    <!-- Event Details Modal -->
+    <div id="eventModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalEventName"></h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p><i class="fas fa-calendar-alt"></i> <strong id="modalEventDate"></strong></p>
+                <p><i class="fas fa-clock"></i> <strong id="modalEventTime"></strong></p>
+                <p><i class="fas fa-map-marker-alt"></i> <strong id="modalEventLocation"></strong></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="modalCloseBtn">Close</button>
+                <button class="btn btn-success" id="attendEventBtn">
+                    <i class="fas fa-check-circle"></i> Attend Event
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Notification -->
+    <div id="successNotification" class="notification">
+        Successfully attended event! Redirecting...
+    </div>
+
+    <!-- <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const registeredEvents = {{ events_json | safe }};
+        const calendarGrid = document.getElementById('calendar');
+        const currentMonthYearEl = document.getElementById('currentMonthYear');
+        const prevMonthBtn = document.getElementById('prevMonth');
+        const nextMonthBtn = document.getElementById('nextMonth');
+
+        // Modal elements
+        const eventModal = document.getElementById('eventModal');
+        const modalClose = document.querySelector('.modal-close');
+        const modalCloseBtn = document.getElementById('modalCloseBtn');
+        const attendBtn = document.getElementById('attendEventBtn');
+        const notification = document.getElementById('successNotification');
+
+        let today = new Date();
+        let currentMonth = today.getMonth();
+        let currentYear = today.getFullYear();
+
+        function generateCalendar(month, year) {
+            calendarGrid.innerHTML = '';
+            const firstDayOfMonth = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const monthName = new Date(year, month).toLocaleString('default', { month: 'long' });
+            currentMonthYearEl.innerText = `${monthName} ${year}`;
+
+            // Add day headers
+            const dayHeaders = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            let headerHtml = '';
+            dayHeaders.forEach(day => {
+                headerHtml += `<div class="calendar-day-header">${day}</div>`;
+            });
+            document.querySelector('.calendar-grid').innerHTML = headerHtml;
+
+            for (let i = 0; i < firstDayOfMonth; i++) {
+                calendarGrid.innerHTML += '<div class="calendar-day other-month"></div>';
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayEl = document.createElement('div');
+                dayEl.className = 'calendar-day';
+                const dayNumberEl = document.createElement('div');
+                dayNumberEl.className = 'calendar-day-number';
+                dayNumberEl.innerText = day;
+                dayEl.appendChild(dayNumberEl);
+
+                if (year === today.getFullYear() && month === today.getMonth() && day === today.getDate()) {
+                    dayEl.classList.add('today');
+                }
+
+                const dateString = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const eventsOnDay = registeredEvents.filter(event => event.event_date === dateString);
+
+                eventsOnDay.forEach(event => {
+                    const eventEl = document.createElement('div');
+                    eventEl.className = 'calendar-event';
+                    eventEl.innerText = event.event_name;
+                    // Store event data on the element itself
+                    eventEl.dataset.eventName = event.event_name;
+                    eventEl.dataset.eventDate = event.event_date;
+                    eventEl.dataset.eventTime = event.event_time;
+                    eventEl.dataset.location = event.location;
+                    dayEl.appendChild(eventEl);
+                });
+
+                calendarGrid.appendChild(dayEl);
+            }
+        }
+
+        function showModal(eventData) {
+            document.getElementById('modalEventName').innerText = eventData.eventName;
+            document.getElementById('modalEventDate').innerText = eventData.eventDate;
+            document.getElementById('modalEventTime').innerText = eventData.eventTime;
+            document.getElementById('modalEventLocation').innerText = eventData.location;
+            eventModal.classList.add('active');
+        }
+
+        function closeModal() {
+            eventModal.classList.remove('active');
+        }
+
+        // Event listener for clicking on an event in the calendar
+        calendarGrid.addEventListener('click', function(e) {
+            if (e.target.classList.contains('calendar-event')) {
+                const eventData = e.target.dataset;
+                showModal(eventData);
+            }
+        });
+
+        // Listeners to close the modal
+        modalClose.addEventListener('click', closeModal);
+        modalCloseBtn.addEventListener('click', closeModal);
+        window.addEventListener('click', function(e) {
+            if (e.target === eventModal) {
+                closeModal();
+            }
+        });
+
+        // Listener for the "Attend Event" button
+        attendBtn.addEventListener('click', function() {
+            // 1. Show success notification
+            notification.style.display = 'block';
+
+            // 2. Close the modal
+            closeModal();
+
+            // 3. Redirect to attendance history after a short delay
+            setTimeout(() => {
+                window.location.href = "{{ url_for('participant.attendance_history') }}";
+            }, 1500); // 1.5-second delay
+        });
+
+        prevMonthBtn.addEventListener('click', () => {
+            currentMonth--; if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+            generateCalendar(currentMonth, currentYear);
+        });
+        nextMonthBtn.addEventListener('click', () => {
+            currentMonth++; if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+            generateCalendar(currentMonth, currentYear);
+        });
+
+        generateCalendar(currentMonth, currentYear);
+    });
+    </script> -->
+    <script>
+document.addEventListener('DOMContentLoaded', function() {
+    // The events data now includes an 'is_registered' flag
+    const allEvents = {{ events_json | safe }};
+    const calendarGrid = document.getElementById('calendar');
+    const currentMonthYearEl = document.getElementById('currentMonthYear');
+    const prevMonthBtn = document.getElementById('prevMonth');
+    const nextMonthBtn = document.getElementById('nextMonth');
+
+    // Modal and Notification elements
+    const eventModal = document.getElementById('eventModal');
+    const modalClose = eventModal.querySelector('.modal-close');
+    const modalCloseBtn = document.getElementById('modalCloseBtn');
+    const attendBtn = document.getElementById('attendEventBtn');
+    const notification = document.getElementById('successNotification');
+
+    let today = new Date();
+    let currentMonth = today.getMonth();
+    let currentYear = today.getFullYear();
+
+    function generateCalendar(month, year) {
+        calendarGrid.innerHTML = '';
+        // ... (calendar generation logic is the same) ...
+        const firstDayOfMonth = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const monthName = new Date(year, month).toLocaleString('default', { month: 'long' });
+        currentMonthYearEl.innerText = `${monthName} ${year}`;
+        const dayHeaders = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        let headerHtml = '';
+        dayHeaders.forEach(day => { headerHtml += `<div class="calendar-day-header">${day}</div>`; });
+        document.querySelector('.calendar-grid').innerHTML = headerHtml;
+        for (let i = 0; i < firstDayOfMonth; i++) { calendarGrid.innerHTML += '<div class="calendar-day other-month"></div>'; }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+            const dayEl = document.createElement('div');
+            dayEl.className = 'calendar-day';
+            const dayNumberEl = document.createElement('div');
+            dayNumberEl.className = 'calendar-day-number';
+            dayNumberEl.innerText = day;
+            dayEl.appendChild(dayNumberEl);
+            if (year === today.getFullYear() && month === today.getMonth() && day === today.getDate()) {
+                dayEl.classList.add('today');
+            }
+            const dateString = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const eventsOnDay = allEvents.filter(event => event.event_date === dateString);
+
+            eventsOnDay.forEach(event => {
+                const eventEl = document.createElement('div');
+                eventEl.className = 'calendar-event';
+                eventEl.innerText = event.title;
+                
+                // --- NEW LOGIC: Visually mark events that are already registered ---
+                if (event.is_registered) {
+                    eventEl.classList.add('registered');
+                }
+                // --- END OF NEW LOGIC ---
+
+                eventEl.dataset.eventId = event.event_id;
+                eventEl.dataset.eventName = event.title;
+                eventEl.dataset.eventDate = event.event_date;
+                eventEl.dataset.eventTime = event.event_time;
+                eventEl.dataset.location = event.location;
+                dayEl.appendChild(eventEl);
+            });
+            calendarGrid.appendChild(dayEl);
+        }
+    }
+
+    function showModal(eventData) {
+        document.getElementById('modalEventName').innerText = eventData.eventName;
+        document.getElementById('modalEventDate').innerText = eventData.eventDate;
+        document.getElementById('modalEventTime').innerText = eventData.eventTime;
+        document.getElementById('modalEventLocation').innerText = eventData.location;
+        attendBtn.dataset.eventId = eventData.eventId;
+
+        // --- NEW LOGIC: Disable button if already registered ---
+        const event = allEvents.find(e => e.event_id == eventData.eventId);
+        if (event && event.is_registered) {
+            attendBtn.disabled = true;
+            attendBtn.innerHTML = 'Already Registered';
+        } else {
+            attendBtn.disabled = false;
+            attendBtn.innerHTML = '<i class="fas fa-check-circle"></i> Attend Event';
+        }
+        // --- END OF NEW LOGIC ---
+        
+        eventModal.classList.add('active');
+    }
+
+    function closeModal() {
+        eventModal.classList.remove('active');
+    }
+
+    calendarGrid.addEventListener('click', function(e) {
+        if (e.target.classList.contains('calendar-event')) {
+            showModal(e.target.dataset);
+        }
+    });
+
+    modalClose.addEventListener('click', closeModal);
+    modalCloseBtn.addEventListener('click', closeModal);
+    window.addEventListener('click', e => { if (e.target === eventModal) closeModal(); });
+
+    // --- THIS IS THE NEW LOGIC FOR THE "ATTEND EVENT" BUTTON ---
+    attendBtn.addEventListener('click', function() {
+        const eventId = this.dataset.eventId;
+        
+        this.disabled = true;
+        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Registering...';
+
+        fetch("{{ url_for('participant.register_and_attend') }}", {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ event_id: eventId })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === "success") {
+                // --- THE REDIRECT IS REMOVED ---
+                // 1. Show a success notification
+                notification.innerText = 'Successfully registered for the event!';
+                notification.style.display = 'block';
+                setTimeout(() => { notification.style.display = 'none'; }, 2000);
+
+                // 2. Close the modal
+                closeModal();
+
+                // 3. Update the UI to show the event is now registered
+                const eventElement = document.querySelector(`.calendar-event[data-event-id='${eventId}']`);
+                if (eventElement) {
+                    eventElement.classList.add('registered');
+                }
+
+                // 4. Update the master data array
+                const eventInData = allEvents.find(e => e.event_id == eventId);
+                if (eventInData) {
+                    eventInData.is_registered = true;
+                }
+            } else {
+                alert('Error: ' + data.message);
+                this.disabled = false;
+                this.innerHTML = '<i class="fas fa-check-circle"></i> Attend Event';
+            }
+        })
+        .catch(error => {
+            console.error('Fetch Error:', error);
+            alert('An unexpected network error occurred.');
+            this.disabled = false;
+            this.innerHTML = '<i class="fas fa-check-circle"></i> Attend Event';
+        });
+    });
+    // --- END OF NEW LOGIC ---
+
+    prevMonthBtn.addEventListener('click', () => {
+        currentMonth--; if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+        generateCalendar(currentMonth, currentYear);
+    });
+    nextMonthBtn.addEventListener('click', () => {
+        currentMonth++; if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+        generateCalendar(currentMonth, currentYear);
+    });
+
+    generateCalendar(currentMonth, currentYear);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Proposals</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        /* Your existing CSS is great and will be kept */
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+        :root {
+            --primary-color: #3f51b5; --primary-dark: #303f9f; --secondary-color: #ff9800;
+            --background-light: #f4f7f6; --card-background: #ffffff; --text-color-primary: #333;
+            --text-color-secondary: #666; --border-color: #e0e0e0; --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --green: #2ecc71; --red: #e74c3c;
+        }
+        body { font-family: 'Montserrat', sans-serif; margin: 0; padding: 0; background-color: var(--background-light); display: flex; min-height: 100vh; color: var(--text-color-primary); }
+        .navbar { position: fixed; top: 0; left: 0; width: 100%; height: 60px; background-color: var(--card-background); box-shadow: var(--shadow); z-index: 1000; display: flex; align-items: center; }
+        .navbar-container { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 0 20px; }
+        .logo { font-size: 24px; font-weight: 700; color: var(--primary-color); display: flex; align-items: center; }
+        .logo i { margin-right: 10px; font-size: 28px; }
+        .navbar-user { display: flex; align-items: center; }
+        .navbar-user span { margin-right: 15px; font-weight: 500; color: var(--text-color-secondary); }
+        .btn { background-color: var(--primary-color); color: white; border: none; padding: 8px 16px; border-radius: 5px; cursor: pointer; font-size: 14px; font-weight: 600; transition: background-color 0.3s; }
+        .btn:hover { background-color: var(--primary-dark); }
+        .btn-sm { padding: 6px 12px; font-size: 12px; }
+        .btn-approve { background-color: var(--green); }
+        .btn-approve:hover { background-color: #28b463; }
+        .btn-reject { background-color: #e74c3c; }
+        .btn-reject:hover { background-color: #c0392b; }
+        .sidebar { width: 250px; background-color: var(--card-background); box-shadow: var(--shadow); padding-top: 80px; position: fixed; left: 0; top: 0; bottom: 0; z-index: 999; }
+        .sidebar-menu { list-style: none; padding: 0; margin: 0; }
+        .sidebar-menu li a { display: block; padding: 15px 20px; color: var(--text-color-primary); text-decoration: none; display: flex; align-items: center; font-weight: 500; transition: background-color 0.2s, color 0.2s; }
+        .sidebar-menu li a i { margin-right: 15px; font-size: 18px; }
+        .sidebar-menu li a:hover, .sidebar-menu li a.active { background-color: var(--primary-color); color: white; border-radius: 0 50px 50px 0; }
+        .main-content { flex-grow: 1; margin-left: 250px; padding: 80px 20px 20px; }
+        .proposals-container { background-color: var(--card-background); padding: 20px; border-radius: 10px; box-shadow: var(--shadow); }
+        .proposals-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .proposals-header h2 { font-size: 24px; margin: 0; font-weight: 700; }
+        .table-container { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 12px 15px; border-bottom: 1px solid var(--border-color); }
+        th { font-weight: 600; }
+        .action-buttons { display: flex; gap: 10px; }
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--text-color-secondary); }
+        .empty-state i { font-size: 48px; margin-bottom: 15px; color: var(--border-color); }
+        .empty-state h3 { margin: 0 0 10px; font-weight: 600; }
+        .hide { display: none; }
+    </style>
+</head>
+<body>
+    <!-- Your Navbar and Sidebar HTML -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo"><i class="fas fa-cube"></i> EventSphere</div>
+            <div class="navbar-user">
+                <span><i class="fas fa-user-circle"></i> {{ user or 'Admin' }}</span>
+                <a href="{{ url_for('auth.logout') }}" class="btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </div>
+    </nav>
+    <aside class="sidebar">
+        <ul class="sidebar-menu">
+            <li><a href="{{ url_for('admin.admin_dashboard') }}"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a></li>
+            <li><a href="{{ url_for('admin.manage_user') }}"><i class="fas fa-users"></i> <span>Manage Users</span></a></li>
+            <li><a href="{{ url_for('admin.event_proposals') }}" class="active"><i class="fas fa-calendar-check"></i> <span>Event Proposals</span></a></li>
+            <li><a href="{{ url_for('admin.monitor_events') }}"><i class="fas fa-calendar"></i> <span>Monitor Events</span></a></li>
+            <li><a href="{{ url_for('admin.reports') }}"><i class="fas fa-chart-pie"></i> <span>Reports</span></a></li>
+            </ul>
+    </aside>
+
+    <main class="main-content">
+        <section id="event-proposals" class="proposals-container">
+            <div class="proposals-header">
+                <h2>Event Proposals</h2>
+            </div>
+            
+            <div class="table-container" id="proposalsTableContainer">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Event Name</th>
+                            <th>Proposed By</th>
+                            <th>Date Proposed</th>
+                            <th>Actions</th> <!-- Status column is removed -->
+                        </tr>
+                    </thead>
+                    <tbody id="proposalsTableBody">
+                        <!-- Rows will be populated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty-state hide" id="emptyState">
+                <i class="fas fa-check-circle"></i>
+                <h3>All Caught Up!</h3>
+                <p>There are no new event proposals to review.</p>
+            </div>
+        </section>
+    </main>
+    
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const proposalsTableContainer = document.getElementById('proposalsTableContainer');
+        const proposalsTableBody = document.getElementById('proposalsTableBody');
+        const emptyState = document.getElementById('emptyState');
+
+        async function fetchProposals() {
+            try {
+                // This API now fetches ONLY pending events from the main `events` table
+                const response = await fetch("{{ url_for('admin.get_pending_events') }}");
+                const data = await response.json();
+                renderProposals(data.events);
+            } catch (error) {
+                console.error("Failed to fetch proposals:", error);
+                proposalsTableContainer.classList.add('hide');
+                emptyState.classList.remove('hide');
+                emptyState.innerHTML = '<h3>Error loading data</h3>';
+            }
+        }
+
+        function renderProposals(proposals) {
+            proposalsTableBody.innerHTML = ''; 
+
+            if (!proposals || proposals.length === 0) {
+                proposalsTableContainer.classList.add('hide');
+                emptyState.classList.remove('hide');
+            } else {
+                proposalsTableContainer.classList.remove('hide');
+                emptyState.classList.add('hide');
+                
+                proposals.forEach(p => {
+                    const row = document.createElement('tr');
+                    
+                    // Always show approve/reject buttons because this page only lists pending events
+                    const actionButtonsHtml = `
+                        <button class="btn btn-sm btn-approve" data-id="${p.event_id}">
+                            <i class="fas fa-check"></i> Approve
+                        </button>
+                        <button class="btn btn-sm btn-reject" data-id="${p.event_id}">
+                            <i class="fas fa-times"></i> Reject
+                        </button>
+                    `;
+                    
+                    row.innerHTML = `
+                        <td>
+                            <strong>${p.title}</strong>
+                            <div style="font-size: 12px; color: #666;">Event Date: ${p.event_date}</div>
+                        </td>
+                        <td>${p.organizer_name}</td>
+                        <td>${p.proposed_date}</td>
+                        <td class="action-buttons">${actionButtonsHtml}</td>
+                    `;
+                    proposalsTableBody.appendChild(row);
+                });
+            }
+        }
+
+        async function handleEventAction(eventId, action) {
+            const confirmationMessage = action === 'approve'
+                ? 'Are you sure you want to approve this event?'
+                : 'Are you sure you want to reject this event?';
+
+            if (!confirm(confirmationMessage)) return;
+
+            try {
+                // This API now directly updates the event's status or deletes it
+                // Add the /admin prefix to match the blueprint's registration
+const response = await fetch(`/admin/api/events/${eventId}/action`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: action }),
+                });
+
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.error || 'Failed to process the action');
+                }
+                
+                alert(`Event has been ${action}d successfully.`);
+                await fetchProposals(); // Refresh the list
+            } catch (error) {
+                console.error(`Error trying to ${action} event:`, error);
+                alert(`Could not ${action} the event. Reason: ${error.message}`);
+            }
+        }
+
+        proposalsTableBody.addEventListener('click', function(event) {
+            const button = event.target.closest('button');
+            if (!button) return;
+
+            const eventId = button.dataset.id;
+            
+            if (button.classList.contains('btn-approve')) {
+                handleEventAction(eventId, 'approve');
+            } else if (button.classList.contains('btn-reject')) {
+                handleEventAction(eventId, 'reject');
+            }
+        });
+
+        fetchProposals();
+    });
+    </script>
+</body>
+</html>

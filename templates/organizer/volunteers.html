@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volunteers</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        /* CSS remains the same */
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+        :root {
+            --primary-color: #3f51b5;
+            --primary-dark: #303f9f;
+            --secondary-color: #ff9800;
+            --background-light: #f4f7f6;
+            --card-background: #ffffff;
+            --text-color-primary: #333;
+            --text-color-secondary: #666;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --blue: #2575fc;
+            --green: #2ecc71;
+            --orange: #ff9800;
+            --purple: #6a11cb;
+            --red: #ff416c;
+        }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-light);
+            display: flex;
+            min-height: 100vh;
+            color: var(--text-color-primary);
+        }
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background-color: var(--card-background);
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+        }
+        .navbar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 0 20px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+        }
+        .logo i {
+            margin-right: 10px;
+            font-size: 28px;
+        }
+        .navbar-user {
+            display: flex;
+            align-items: center;
+        }
+        .navbar-user span {
+            margin-right: 15px;
+            font-weight: 500;
+            color: var(--text-color-secondary);
+        }
+        .navbar-user i {
+            margin-right: 5px;
+            font-size: 18px;
+        }
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        .btn:hover {
+            background-color: var(--primary-dark);
+        }
+        .btn-secondary {
+            background-color: var(--text-color-secondary);
+            color: white;
+        }
+        .btn-secondary:hover {
+            background-color: #555;
+        }
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background-color: var(--card-background);
+            box-shadow: var(--shadow);
+            padding-top: 80px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            z-index: 999;
+            transition: transform 0.3s ease-in-out;
+        }
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .sidebar-menu li a {
+            display: block;
+            padding: 15px 20px;
+            color: var(--text-color-primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .sidebar-menu li a i {
+            margin-right: 15px;
+            font-size: 18px;
+        }
+        .sidebar-menu li a:hover,
+        .sidebar-menu li a.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 0 50px 50px 0;
+        }
+        /* Main Content */
+        .main-content {
+            flex-grow: 1;
+            margin-left: 250px;
+            padding: 80px 20px 20px;
+            transition: margin-left 0.3s ease-in-out;
+        }
+        /* Volunteers Section */
+        .volunteers-container {
+            background-color: var(--card-background);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+        .volunteers-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .volunteers-header h2 {
+            font-size: 24px;
+            margin: 0;
+            font-weight: 700;
+        }
+        .search-bar {
+            position: relative;
+        }
+        .search-bar input {
+            padding: 8px 12px 8px 35px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 14px;
+            width: 250px;
+        }
+        .search-bar i {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-color-secondary);
+        }
+        .volunteer-card {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 15px;
+            transition: transform 0.2s;
+        }
+        .volunteer-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+        .volunteer-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-right: 15px;
+        }
+        .volunteer-info {
+            flex-grow: 1;
+        }
+        .volunteer-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .volunteer-details {
+            font-size: 14px;
+            color: var(--text-color-secondary);
+        }
+        .volunteer-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .table-container, .users-table-container {
+            width: 100%;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        thead {
+            background-color: #f8f9fa;
+        }
+        th {
+            font-weight: 600;
+            color: var(--text-color-primary);
+        }
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            text-transform: capitalize;
+        }
+        .status.pending {
+            background-color: rgba(108, 117, 125, 0.2);
+            color: #6c757d;
+        }
+        .status.accepted {
+            background-color: rgba(255, 152, 0, 0.2);
+            color: var(--orange);
+        }
+        .status.completed {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: var(--green);
+        }
+        .status.declined {
+             background-color: rgba(255, 65, 108, 0.2);
+            color: var(--red);
+        }
+        .participant-info {
+            display: flex;
+            align-items: center;
+        }
+        .participant-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 15px;
+        }
+        .participant-details {
+            display: flex;
+            flex-direction: column;
+        }
+        .participant-name {
+            font-weight: 600;
+        }
+        .participant-email {
+            font-size: 12px;
+            color: var(--text-color-secondary);
+        }
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background-color: var(--card-background);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+            font-weight: 700;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-color-secondary);
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+            margin-top: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: 'Montserrat', sans-serif;
+        }
+        #volunteerNameDisplay {
+            padding: 10px;
+            background-color: var(--background-light);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-weight: 500;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-color-secondary);
+        }
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: var(--border-color);
+        }
+        .empty-state h3 {
+            margin: 0 0 10px;
+            font-weight: 600;
+        }
+
+        /* NEW Pagination Styles */
+        .pagination-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 20px;
+        }
+        .pagination-btn {
+            background-color: #fff;
+            border: 1px solid var(--border-color);
+            color: var(--primary-color);
+            padding: 8px 12px;
+            margin: 0 4px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .pagination-btn:hover {
+            background-color: var(--primary-color);
+            color: #fff;
+        }
+        .pagination-btn.active {
+            background-color: var(--primary-color);
+            color: #fff;
+            font-weight: 600;
+        }
+        .pagination-btn:disabled {
+            color: #ccc;
+            cursor: not-allowed;
+            background-color: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo">
+                <i class="fas fa-calendar-alt"></i>
+                EventOrganizer
+            </div>
+            <div class="navbar-user">
+                <span><i class="fas fa-user-circle"></i> Organizer</span>
+                <button class="btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+    </nav>
+    
+   <aside class="sidebar">
+    <ul class="sidebar-menu">
+        <li><a href="{{ url_for('organizer.dashboard') }}" class="nav-link active"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a></li>
+        <li><a href="{{ url_for('organizer.myevents') }}" class="nav-link"><i class="fas fa-calendar-check"></i> <span>My Events</span></a></li>
+        <li><a href="{{ url_for('organizer.create_event') }}" class="nav-link"><i class="fas fa-plus-circle"></i> <span>Create Event</span></a></li>
+        <li><a href="{{ url_for('organizer.volunteers') }}" class="nav-link"><i class="fas fa-users"></i> <span>Volunteers</span></a></li>
+        <li><a href="{{ url_for('organizer.participants') }}" class="nav-link"><i class="fas fa-user-friends"></i> <span>Participants</span></a></li>
+        <li><a href="{{ url_for('organizer.requests') }}" class="nav-link"><i class="fas fa-chart-bar"></i> <span>Requests</span></a></li>
+        
+    </ul>
+</aside>
+    
+    <main class="main-content">
+        <section id="volunteers" class="volunteers-container">
+            <div class="volunteers-header">
+                <h2>Manage Volunteers</h2>
+            </div>
+            
+            <h3>Available Volunteers</h3>
+            <div class="volunteers-list" id="availableVolunteers">
+                <!-- Volunteer cards will be populated here -->
+            </div>
+
+            <h3 style="margin-top: 30px;">Assigned Volunteers</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Volunteer</th>
+                            <th>Event</th>
+                            <th>Task Assigned</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="assignedVolunteersTable">
+                        <!-- Assigned volunteer rows will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+            <!-- NEW Pagination Container -->
+            <div class="pagination-container" id="paginationControls">
+                <!-- Pagination buttons will be generated by JavaScript -->
+            </div>
+        </section>
+    </main>
+    
+    <!-- Modal for Assigning Volunteer -->
+    <div id="assignVolunteerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Assign Task to Volunteer</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="assignVolunteerForm">
+                    <input type="hidden" id="volunteerIdInput" name="volunteerId">
+                    <div class="form-group">
+                        <label>Volunteer</label>
+                        <div id="volunteerNameDisplay"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventSelect">Select Event</label>
+                        <select id="eventSelect" name="eventSelect" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskSelect">Assign Task</label>
+                        <select id="taskSelect" name="taskSelect" required>
+                            <option value="">Select a task</option>
+                            <option value="Team Leader">Team Leader</option>
+                            <option value="Registration">Registration</option>
+                            <option value="Setup">Setup</option>
+                            <option value="Cleanup">Cleanup</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelAssignBtn">Cancel</button>
+                <button class="btn" id="confirmAssignBtn">Send Request</button>
+            </div>
+        </div>
+    </div>
+    
+<script>
+    const assignModal = document.getElementById('assignVolunteerModal');
+    const modalClose = assignModal.querySelector('.modal-close');
+    const cancelAssignBtn = document.getElementById('cancelAssignBtn');
+    const confirmAssignBtn = document.getElementById('confirmAssignBtn');
+    const eventSelect = document.getElementById('eventSelect');
+    const volunteerNameDisplay = document.getElementById('volunteerNameDisplay');
+    const volunteerIdInput = document.getElementById('volunteerIdInput');
+
+    function openAssignModal(volunteerId, volunteerName) {
+        document.getElementById('assignVolunteerForm').reset();
+        volunteerNameDisplay.textContent = volunteerName;
+        volunteerIdInput.value = volunteerId;
+        assignModal.classList.add('active');
+    }
+
+    function closeAssignModal() {
+        assignModal.classList.remove('active');
+    }
+
+    function populateAvailableVolunteers(volunteers) {
+        const container = document.getElementById('availableVolunteers');
+        container.innerHTML = '';
+    
+        if (!volunteers || volunteers.length === 0) {
+            container.innerHTML = `<div class="empty-state"><i class="fas fa-user-friends"></i><h3>No Volunteers Available</h3></div>`;
+            return;
+        }
+    
+        volunteers.forEach(vol => {
+            const card = document.createElement('div');
+            card.className = 'volunteer-card';
+            card.innerHTML = `
+                <img src="https://picsum.photos/seed/user${vol.id}/50/50.jpg" alt="Volunteer" class="volunteer-avatar">
+                <div class="volunteer-info">
+                    <div class="volunteer-name">${vol.name}</div>
+                    <div class="volunteer-details">Skills: ${vol.skills || 'N/A'}</div>
+                </div>
+                <div class="volunteer-actions">
+                    <button class="btn btn-sm assign-volunteer-btn" data-id="${vol.id}" data-name="${vol.name}">Assign Task</button>
+                </div>`;
+            container.appendChild(card);
+        });
+    
+        document.querySelectorAll('.assign-volunteer-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                openAssignModal(this.dataset.id, this.dataset.name);
+            });
+        });
+    }
+
+    function populateAssignedVolunteersTable(assignedVolunteers) {
+        const tableBody = document.getElementById('assignedVolunteersTable');
+        tableBody.innerHTML = '';
+
+        if (!assignedVolunteers || assignedVolunteers.length === 0) {
+            tableBody.innerHTML = '<tr><td colspan="4" style="text-align: center;">No volunteers have been assigned tasks yet.</td></tr>';
+            return;
+        }
+
+        assignedVolunteers.forEach(vol => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>
+                    <div class="participant-info">
+                        <img src="https://picsum.photos/seed/user${vol.volunteer_id}/40/40.jpg" alt="Avatar" class="participant-avatar">
+                        <div class="participant-details">
+                            <span class="participant-name">${vol.name}</span>
+                            <span class="participant-email">${vol.email}</span>
+                        </div>
+                    </div>
+                </td>
+                <td>${vol.event}</td>
+                <td>${vol.task}</td>
+                <td><span class="status ${vol.status.toLowerCase()}">${vol.status}</span></td>
+            `;
+            tableBody.appendChild(row);
+        });
+    }
+
+    function renderPaginationControls(paginationData) {
+        const container = document.getElementById('paginationControls');
+        container.innerHTML = '';
+
+        if (paginationData.total_pages <= 1) return;
+
+        // Previous Button
+        const prevBtn = document.createElement('button');
+        prevBtn.textContent = '« Previous';
+        prevBtn.className = 'pagination-btn';
+        prevBtn.disabled = paginationData.page === 1;
+        prevBtn.onclick = () => fetchPageData(paginationData.page - 1);
+        container.appendChild(prevBtn);
+
+        // Page Number Buttons
+        for (let i = 1; i <= paginationData.total_pages; i++) {
+            const pageBtn = document.createElement('button');
+            pageBtn.textContent = i;
+            pageBtn.className = 'pagination-btn';
+            if (i === paginationData.page) {
+                pageBtn.classList.add('active');
+            }
+            pageBtn.onclick = () => fetchPageData(i);
+            container.appendChild(pageBtn);
+        }
+
+        // Next Button
+        const nextBtn = document.createElement('button');
+        nextBtn.textContent = 'Next »';
+        nextBtn.className = 'pagination-btn';
+        nextBtn.disabled = paginationData.page === paginationData.total_pages;
+        nextBtn.onclick = () => fetchPageData(paginationData.page + 1);
+        container.appendChild(nextBtn);
+    }
+
+    function populateEventSelect(events) {
+        eventSelect.innerHTML = '<option value="">Select an event</option>';
+        const upcomingEvents = events.filter(e => e.status === 'upcoming' || e.status === 'ongoing');
+        upcomingEvents.forEach(ev => {
+            const option = document.createElement('option');
+            option.value = ev.id;
+            option.textContent = ev.title;
+            eventSelect.appendChild(option);
+        });
+    }
+
+    confirmAssignBtn.addEventListener('click', () => {
+        const volunteerId = volunteerIdInput.value;
+        const eventId = eventSelect.value;
+        const task = document.getElementById('taskSelect').value;
+    
+        if (!volunteerId || !eventId || !task) {
+            alert('Please fill in all fields.');
+            return;
+        }
+    
+        fetch('/organizer/assign_volunteer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ volunteer_id: volunteerId, event_id: eventId, task: task }),
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                alert('Error: ' + data.error);
+            } else {
+                alert(data.success);
+                closeAssignModal();
+                fetchPageData(1); // Refresh the view, starting from page 1
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred. Please try again.');
+        });
+    });
+
+    function fetchPageData(page = 1) {
+        // We add the page number as a query parameter
+        fetch(`/organizer/get_volunteers_data?page=${page}`) 
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+                populateAvailableVolunteers(data.available_volunteers);
+                
+                // The structure of assigned_volunteers has changed
+                populateAssignedVolunteersTable(data.assigned_volunteers.items);
+                renderPaginationControls(data.assigned_volunteers);
+
+                populateEventSelect(data.events);
+            })
+            .catch(err => console.error("Error fetching page data:", err));
+    }
+    
+    modalClose.addEventListener('click', closeAssignModal);
+    cancelAssignBtn.addEventListener('click', closeAssignModal);
+    document.addEventListener('DOMContentLoaded', () => {
+        fetchPageData(1); // Load the first page initially
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,570 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    
+<style>
+    /* General Styles */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f8f9fa;
+    color: #333;
+}
+
+/* Navbar Styles */
+.navbar {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 1rem 0;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1000;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+}
+
+.navbar-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #4a6cf7;
+}
+
+.logo i {
+    margin-right: 0.5rem;
+    font-size: 1.8rem;
+}
+
+.nav-links {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 2rem;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #333;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.nav-links a:hover {
+    color: #4a6cf7;
+}
+
+/* Dashboard Styles */
+.dashboard-container {
+    max-width: 1200px;
+    margin: 100px auto 50px;
+    padding: 0 2rem;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 3rem;
+}
+
+.dashboard-header h1 {
+    color: #333;
+    font-size: 2.5rem;
+    margin: 0;
+}
+
+.btn {
+    background: #4a6cf7;
+    color: white;
+    padding: 0.8rem 1.5rem;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    display: inline-block;
+}
+
+.btn:hover {
+    background: #3a5cd8;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(74, 108, 247, 0.3);
+}
+
+.btn-outline-primary {
+    background: transparent;
+    border: 2px solid #4a6cf7;
+    color: #4a6cf7;
+}
+
+.btn-outline-primary:hover {
+    background: #4a6cf7;
+    color: white;
+}
+
+.btn-outline-secondary {
+    background: transparent;
+    border: 2px solid #6c757d;
+    color: #6c757d;
+}
+
+.btn-outline-secondary:hover {
+    background: #6c757d;
+    color: white;
+}
+
+.section-title {
+    font-size: 1.8rem;
+    margin-bottom: 2rem;
+    color: #333;
+    border-left: 4px solid #4a6cf7;
+    padding-left: 1rem;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 2rem;
+    margin-bottom: 3rem;
+}
+
+.event-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    height: 100%;
+}
+
+.event-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+.card-title {
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+    color: #333;
+}
+
+.card-text {
+    color: #666;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+.text-muted {
+    color: #888 !important;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.no-events {
+    text-align: center;
+    padding: 3rem;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+}
+
+.no-events p {
+    color: #888;
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+/* Event Details Styles */
+.event-details-container {
+    max-width: 1200px;
+    margin: 100px auto 50px;
+    padding: 0 2rem;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    color: #4a6cf7;
+    text-decoration: none;
+    margin-bottom: 2rem;
+    font-weight: 500;
+}
+
+.back-link:hover {
+    color: #3a5cd8;
+}
+
+.back-link i {
+    margin-right: 0.5rem;
+}
+
+.event-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 3rem;
+    gap: 2rem;
+}
+
+.event-title {
+    font-size: 2.5rem;
+    color: #333;
+    margin: 0 0 0.5rem 0;
+}
+
+.event-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.meta-item i {
+    font-size: 1.5rem;
+    color: #4a6cf7;
+}
+
+.meta-item strong {
+    display: block;
+    color: #333;
+    margin-bottom: 0.25rem;
+}
+
+.meta-item p {
+    margin: 0;
+    color: #666;
+}
+
+.event-content {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 3rem;
+}
+
+.event-description {
+    background: white;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.event-description h3 {
+    color: #333;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid #4a6cf7;
+    padding-bottom: 0.5rem;
+}
+
+.event-description p {
+    line-height: 1.8;
+    color: #555;
+}
+
+.event-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.sidebar-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.sidebar-card h3 {
+    color: #333;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid #4a6cf7;
+    padding-bottom: 0.5rem;
+}
+
+.organizer-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.organizer-avatar {
+    width: 50px;
+    height: 50px;
+    background: #4a6cf7;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.2rem;
+}
+
+.action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+/* Footer Styles */
+footer {
+    background: #333;
+    color: white;
+    text-align: center;
+    padding: 2rem;
+    margin-top: 4rem;
+}
+
+footer a {
+    color: #bbb;
+    text-decoration: none;
+}
+
+footer a:hover {
+    color: white;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.event-card {
+    animation: fadeInUp 0.6s ease-out forwards;
+    opacity: 0;
+}
+
+.event-card:nth-child(1) { animation-delay: 0.1s; }
+.event-card:nth-child(2) { animation-delay: 0.2s; }
+.event-card:nth-child(3) { animation-delay: 0.3s; }
+.event-card:nth-child(4) { animation-delay: 0.4s; }
+.event-card:nth-child(5) { animation-delay: 0.5s; }
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .navbar-container {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .nav-links {
+        gap: 1rem;
+    }
+    
+    .dashboard-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .event-header {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .event-content {
+        grid-template-columns: 1fr;
+    }
+    
+    .row {
+        grid-template-columns: 1fr;
+    }
+    
+    .event-meta {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="navbar-container">
+      <div class="logo">
+        <i class="fas fa-cube"></i>
+        EventSphere
+      </div>
+      <ul class="nav-links">
+        <li><a href="/user_dashboard">Home</a></li>
+        <li><a href="/events">Events</a></li>
+        <li><a href="/profile">Profile</a></li>
+        <li><a href="/logout">Logout</a></li>
+      </ul>
+    </div>
+  </nav>
+  
+  <!-- Event Details Content -->
+  <div class="event-details-container">
+    <!-- <a href="/user_dashboard" class="back-link">
+      <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a> -->
+    
+    <!-- THE CORRECTED CODE -->
+
+<div class="event-header">
+  <div>
+    <h1 class="event-title">{{ event.title }}</h1>
+    <p class="text-muted">Organized by: {{ event.organizer_name }}</p>
+  </div>
+  {% if event.status == 'upcoming' %}
+  
+  <!-- THE CORRECT LINK -->
+  <a href="{{ url_for('volunteer.volunteer_dashboard', event_id=event.event_id) }}" class="btn">Register Now</a>
+  
+  <a href="{{ url_for('participant.dashboard', event_id=event['event_id']) }}" class="btn">
+    Click Here to Attend
+</a>
+  {% endif %}
+</div>
+    
+    <div class="event-meta">
+      <div class="meta-item">
+        <i class="far fa-calendar-alt"></i>
+        <div>
+          <strong>Date & Time</strong>
+          <p>{{ event.event_date }} at {{ event.event_time }}</p>
+        </div>
+      </div>
+      {% if event.location %}
+      <div class="meta-item">
+        <i class="fas fa-map-marker-alt"></i>
+        <div>
+          <strong>Location</strong>
+          <p>{{ event.location }}</p>
+        </div>
+      </div>
+      {% endif %}
+      <div class="meta-item">
+        <i class="fas fa-users"></i>
+        <div>
+          <strong>Attendees</strong>
+          <p>{{ event.attendee_count }} registered</p>
+        </div>
+      </div>
+      <div class="meta-item">
+        <i class="fas fa-tag"></i>
+        <div>
+          <strong>Category</strong>
+          <p>{{ event.category }}</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="event-content">
+      <div class="event-description">
+        <h3>About This Event</h3>
+        <p>{{ event.description if event.description else 'No description available.' }}</p>
+        
+        {% if event.agenda %}
+        <h3 class="mt-4">Event Agenda</h3>
+        <p>{{ event.agenda }}</p>
+        {% endif %}
+        
+        {% if event.speakers %}
+        <h3 class="mt-4">Featured Speakers</h3>
+        <p>{{ event.speakers }}</p>
+        {% endif %}
+      </div>
+      
+      <div class="event-sidebar">
+        <div class="sidebar-card">
+          <h3>Organizer</h3>
+          <div class="organizer-info">
+            <div class="organizer-avatar">
+              <i class="fas fa-user"></i>
+            </div>
+            <div>
+              <strong>{{ event.organizer_name }}</strong>
+              <p>{{ event.organizer_contact }}</p>
+            </div>
+          </div>
+          <p>Contact the organizer for any questions about this event.</p>
+        </div>
+        
+        <div class="sidebar-card">
+          <h3>Event Actions</h3>
+          <div class="action-buttons">
+            {% if event.status == 'upcoming' %}
+             <a href="{{ url_for('volunteer.volunteer_dashboard', event_id=event.event_id) }}" class="btn">Register Now</a>
+  
+            <a href="{{ url_for('participant.dashboard', event_id=event['event_id']) }}" class="btn">
+  Click Here to Attend
+</a>
+
+
+
+
+
+            <a href="#" class="btn btn-outline-primary">Add to Calendar</a>
+            <a href="#" class="btn btn-outline-primary">Share Event</a>
+            {% else %}
+            <p class="text-muted">This event has already taken place.</p>
+            <a href="#" class="btn btn-outline-primary">View Event Photos</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 EventSphere. All Rights Reserved. | <a href="#" style="color: #bbb;">Privacy Policy</a> | <a href="#" style="color: #bbb;">Terms of Service</a></p>
+  </footer>
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Add scroll effect to navbar
+    window.addEventListener('scroll', function() {
+      const navbar = document.querySelector('.navbar');
+      if (window.scrollY > 50) {
+        navbar.style.background = 'rgba(255, 255, 255, 0.98)';
+        navbar.style.boxShadow = '0 5px 20px rgba(0, 0, 0, 0.1)';
+      } else {
+        navbar.style.background = 'rgba(255, 255, 255, 0.95)';
+        navbar.style.boxShadow = '0 5px 20px rgba(0, 0, 0, 0.05)';
+      }
+    });
+  </script>
+</body>
+</html>

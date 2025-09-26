@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Certificate of Appreciation</title>
+    <style>
+        /* This CSS will be embedded in the PDF */
+        body {
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            text-align: center;
+            color: #333;
+        }
+        .certificate-container {
+            width: 80%;
+            margin: 50px auto;
+            border: 10px solid #3f51b5; /* Blue border */
+            padding: 40px;
+            background-color: #f9f9f9;
+        }
+        h1 {
+            color: #3f51b5;
+            font-size: 36px;
+        }
+        p {
+            font-size: 18px;
+            line-height: 1.6;
+        }
+        .volunteer-name {
+            font-size: 28px;
+            font-weight: bold;
+            color: #ff9800; /* Orange name */
+            margin: 20px 0;
+            border-bottom: 2px solid #ddd;
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+        .event-name {
+            font-style: italic;
+            font-size: 22px;
+        }
+        .signature {
+            margin-top: 60px;
+            font-style: italic;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+    <div class="certificate-container">
+        <h1>Certificate of Appreciation</h1>
+        <p>This is to certify that</p>
+        <p class="volunteer-name">{{ cert_data.userName }}</p>
+        <p>has volunteered for the event</p>
+        <p class="event-name">"{{ cert_data.eventTitle }}"</p>
+        <p>on {{ cert_data.eventDate }}</p>
+        <p>contributing {{ cert_data.hours }} hours of valuable service.</p>
+        <p>Thank you for your dedication to our community!</p>
+        <div class="signature">
+            <p>The VolunteerHub Team</p>
+        </div>
+    </div>
+</body>
+</html>

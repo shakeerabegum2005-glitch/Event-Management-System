@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Events</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+        :root {
+            --primary-color: #3f51b5;
+            --primary-dark: #303f9f;
+            --secondary-color: #ff9800;
+            --background-light: #f4f7f6;
+            --card-background: #ffffff;
+            --text-color-primary: #333;
+            --text-color-secondary: #666;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --blue: #2575fc;
+            --green: #2ecc71;
+            --orange: #ff9800;
+            --purple: #6a11cb;
+            --red: #ff416c;
+        }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-light);
+            display: flex;
+            min-height: 100vh;
+            color: var(--text-color-primary);
+        }
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background-color: var(--card-background);
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+        }
+        .navbar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 0 20px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+        }
+        .logo i {
+            margin-right: 10px;
+            font-size: 28px;
+        }
+        .navbar-user {
+            display: flex;
+            align-items: center;
+        }
+        .navbar-user span {
+            margin-right: 15px;
+            font-weight: 500;
+            color: var(--text-color-secondary);
+        }
+        .navbar-user i {
+            margin-right: 5px;
+            font-size: 18px;
+        }
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        .btn:hover {
+            background-color: var(--primary-dark);
+        }
+        .btn-secondary {
+            background-color: var(--text-color-secondary);
+            color: white;
+        }
+        .btn-secondary:hover {
+            background-color: #555;
+        }
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        .btn-success {
+            background-color: var(--green);
+        }
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background-color: var(--card-background);
+            box-shadow: var(--shadow);
+            padding-top: 80px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            z-index: 999;
+            transition: transform 0.3s ease-in-out;
+        }
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .sidebar-menu li a {
+            display: block;
+            padding: 15px 20px;
+            color: var(--text-color-primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .sidebar-menu li a i {
+            margin-right: 15px;
+            font-size: 18px;
+        }
+        .sidebar-menu li a:hover,
+        .sidebar-menu li a.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 0 50px 50px 0;
+        }
+        /* Main Content */
+        .main-content {
+            flex-grow: 1;
+            margin-left: 250px;
+            padding: 80px 20px 20px;
+            transition: margin-left 0.3s ease-in-out;
+        }
+        /* Available Events Section */
+        .events-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .events-header h2 {
+            font-size: 24px;
+            margin: 0;
+            font-weight: 700;
+        }
+        .search-bar {
+            position: relative;
+        }
+        .search-bar input {
+            padding: 8px 12px 8px 35px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 14px;
+            width: 250px;
+        }
+        .search-bar i {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-color-secondary);
+        }
+        .events-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .event-card {
+            background-color: var(--card-background);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+        }
+        .event-card:hover {
+            transform: translateY(-5px);
+        }
+        .event-card h3 {
+            margin-top: 0;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .event-details {
+            margin-bottom: 15px;
+        }
+        .event-details p {
+            margin: 5px 0;
+            color: var(--text-color-secondary);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+        }
+        .event-details i {
+            margin-right: 8px;
+            font-size: 14px;
+            color: var(--primary-color);
+        }
+        .event-description {
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: var(--text-color-secondary);
+        }
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-color-secondary);
+            grid-column: 1/-1;
+        }
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: var(--border-color);
+        }
+        .empty-state h3 {
+            margin: 0 0 10px;
+            font-weight: 600;
+        }
+        .empty-state p {
+            margin: 0;
+        }
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background-color: var(--card-background);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+            font-weight: 700;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-color-secondary);
+        }
+        
+        .modal-body {
+            margin-bottom: 20px;
+        }
+        
+        .event-details-modal {
+            margin-bottom: 15px;
+        }
+        
+        .event-details-modal p {
+            margin: 8px 0;
+            color: var(--text-color-secondary);
+            display: flex;
+            align-items: center;
+        }
+        
+        .event-details-modal i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+            color: var(--primary-color);
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        /* Notifications */
+        .notification-container {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            z-index: 1002;
+            max-width: 350px;
+        }
+        
+        .notification {
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: var(--shadow);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--primary-color);
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .notification-title {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .notification-close {
+            background: none;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            color: var(--text-color-secondary);
+        }
+        
+        .notification-body {
+            font-size: 14px;
+            color: var(--text-color-secondary);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .events-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo"><i class="fas fa-users"></i> EventHub</div>
+            <div class="navbar-user">
+                <!-- ✅ CORRECTED: Use the variable from Flask -->
+                <span><i class="fas fa-user-circle"></i> {{ participant_name }}</span>
+                <a href="{{ url_for('auth.logout') }}" class="btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+  <aside class="sidebar">
+    <ul class="sidebar-menu">
+        <li>
+          <a href="{{ url_for('participant.dashboard') }}" class="nav-link ">
+    <i class="fas fa-tachometer-alt"></i> <span>Dashboard</span>
+</a>
+
+
+        </li>
+        <li>
+           <a href="{{ url_for('participant.register_events') }}" class="nav-link">
+    <i class="fas fa-calendar-check"></i> <span>Registered Events</span>
+</a>
+
+        </li>
+       
+        <li>
+            <a href="{{ url_for('participant.attendance_history') }}" class="nav-link ">
+    <i class="fas fa-history"></i> <span>Attendance History</span>
+</a>
+
+    </ul>
+</aside>
+
+    
+    <main class="main-content">
+        <div class="events-header">
+            <h2>Available Events</h2>
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search events...">
+            </div>
+        </div>
+        
+        <div class="events-container">
+            <div class="empty-state">
+                <i class="fas fa-calendar-plus"></i>
+                <h3>No Available Events</h3>
+                <p>There are no events available at the moment. Check back later.</p>
+            </div>
+        </div>
+    </main>
+    
+    <div id="eventModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Event Registration</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="event-details-modal">
+                    <p><i class="fas fa-calendar-alt"></i> <span id="modalDate">Select an event</span></p>
+                    <p><i class="fas fa-clock"></i> <span id="modalTime">Select an event</span></p>
+                    <p><i class="fas fa-map-marker-alt"></i> <span id="modalLocation">Select an event</span></p>
+                </div>
+                
+                <div class="form-group">
+                    <label for="participantName">Full Name</label>
+                    <input type="text" id="participantName" name="participantName" placeholder="Enter your full name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="participantEmail">Email</label>
+                    <input type="email" id="participantEmail" name="participantEmail" placeholder="Enter your email">
+                </div>
+                
+                <div class="form-group">
+                    <label for="participantPhone">Phone Number</label>
+                    <input type="tel" id="participantPhone" name="participantPhone" placeholder="Enter your phone number">
+                </div>
+                
+                <div class="form-group">
+                    <label for="specialRequests">Special Requests or Accommodations</label>
+                    <textarea id="specialRequests" name="specialRequests" rows="3" placeholder="Any special requests or accommodations needed..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                <button class="btn" id="confirmBtn">Confirm Registration</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification-container" id="notificationContainer"></div>
+    
+    <!-- <script>
+        // Fetch events dynamically from Flask API
+fetch("{{ url_for('participant.api_available_events') }}")
+    .then(response => response.json())
+    .then(data => {
+        events = data;
+        renderEvents(events);
+    })
+    .catch(error => console.error("Error fetching events:", error));
+
+function renderEvents(events) {
+    const container = document.querySelector(".events-container");
+    container.innerHTML = "";
+
+    if (events.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-calendar-plus"></i>
+                <h3>No Available Events</h3>
+                <p>There are no events available at the moment. Check back later.</p>
+            </div>
+        `;
+        return;
+    }
+
+    events.forEach(event => {
+        const card = document.createElement("div");
+        card.className = "event-card";
+        card.innerHTML = `
+            <h3>${event.event_name}</h3>
+            <div class="event-details">
+                <p><i class="fas fa-calendar-alt"></i> ${event.event_date}</p>
+                <p><i class="fas fa-clock"></i> ${event.event_time}</p>
+                <p><i class="fas fa-map-marker-alt"></i> ${event.location}</p>
+            </div>
+            <div class="event-description">${event.description || ""}</div>
+            <button class="btn btn-success btn-sm" onclick="openModal(${event.event_id}, '${event.event_name}', '${event.event_date}', '${event.event_time}', '${event.location}')">
+                Register
+            </button>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function openModal(eventId, name, date, time, location) {
+    document.getElementById("modalTitle").textContent = "Register for " + name;
+    document.getElementById("modalDate").textContent = date;
+    document.getElementById("modalTime").textContent = time;
+    document.getElementById("modalLocation").textContent = location;
+    document.getElementById("eventModal").classList.add("active");
+
+    // store eventId for registration
+    confirmBtn.dataset.eventId = eventId;
+}
+
+    </script> -->
+    <script>
+    // Fetch events dynamically from Flask API
+    fetch("{{ url_for('participant.api_available_events') }}")
+        .then(response => response.json())
+        .then(data => {
+            events = data;
+            renderEvents(events);
+        })
+        .catch(error => console.error("Error fetching events:", error));
+
+    function renderEvents(events) {
+        const container = document.querySelector(".events-container");
+        container.innerHTML = "";
+
+        if (events.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-calendar-plus"></i>
+                    <h3>No Available Events</h3>
+                    <p>There are no events available at the moment. Check back later.</p>
+                </div>
+            `;
+            return;
+        }
+
+        events.forEach(event => {
+            const card = document.createElement("div");
+            card.className = "event-card";
+            card.innerHTML = `
+                <h3>${event.event_name}</h3>
+                <div class="event-details">
+                    <p><i class="fas fa-calendar-alt"></i> ${event.event_date}</p>
+                    <p><i class="fas fa-clock"></i> ${event.event_time}</p>
+                    <p><i class="fas fa-map-marker-alt"></i> ${event.location}</p>
+                </div>
+                <div class="event-description">${event.description || ""}</div>
+                <button class="btn btn-success btn-sm" 
+                    onclick="openModal(${event.event_id}, '${event.event_name}', '${event.event_date}', '${event.event_time}', '${event.location}')">
+                    Register
+                </button>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    // Modal handling
+    const modal = document.getElementById("eventModal");
+    const closeBtn = document.querySelector(".modal-close");
+    const cancelBtn = document.getElementById("cancelBtn");
+    const confirmBtn = document.getElementById("confirmBtn");
+
+    function openModal(eventId, name, date, time, location) {
+        document.getElementById("modalTitle").textContent = "Register for " + name;
+        document.getElementById("modalDate").textContent = date;
+        document.getElementById("modalTime").textContent = time;
+        document.getElementById("modalLocation").textContent = location;
+        modal.classList.add("active");
+
+        // store eventId for registration
+        confirmBtn.dataset.eventId = eventId;
+    }
+
+    // Close modal (cross mark or cancel button)
+    closeBtn.addEventListener("click", () => modal.classList.remove("active"));
+    cancelBtn.addEventListener("click", () => modal.classList.remove("active"));
+
+    // Confirm registration
+    confirmBtn.addEventListener("click", () => {
+        const eventId = confirmBtn.dataset.eventId;
+        const name = document.getElementById("participantName").value;
+        const email = document.getElementById("participantEmail").value;
+        const phone = document.getElementById("participantPhone").value;
+        const requests = document.getElementById("specialRequests").value;
+
+        if (!name || !email || !phone) {
+            showNotification("Error", "Please fill all required fields!", "error");
+            return;
+        }
+
+        // Send registration data to backend
+        fetch("/participant/register_event", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                event_id: eventId,
+                name: name,
+                email: email,
+                phone: phone,
+                requests: requests
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                showNotification("Success", data.message || "Registered successfully!", "success");
+                modal.classList.remove("active");
+            } else {
+                showNotification("Error", data.message || "Registration failed!", "error");
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            showNotification("Error", "Something went wrong!", "error");
+        });
+    });
+
+    // Simple notification system
+    function showNotification(title, message, type) {
+        const container = document.getElementById("notificationContainer");
+        const div = document.createElement("div");
+        div.className = "notification";
+        if (type === "success") div.style.borderLeftColor = "green";
+        if (type === "error") div.style.borderLeftColor = "red";
+
+        div.innerHTML = `
+            <div class="notification-header">
+                <span class="notification-title">${title}</span>
+                <button class="notification-close">&times;</button>
+            </div>
+            <div class="notification-body">${message}</div>
+        `;
+
+        container.appendChild(div);
+
+        // Close on click
+        div.querySelector(".notification-close").onclick = () => div.remove();
+
+        // Auto remove
+        setTimeout(() => div.remove(), 4000);
+    }
+</script>
+
+</body>
+</html>
